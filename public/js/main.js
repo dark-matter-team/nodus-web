@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* =========================================================
@@ -205,7 +206,7 @@ function renderSkillTree(svg, tree) {
       const g = svgEl("g", { class: "node node--core" });
       g.append(
         svgEl("image", {
-          href: "assets/logo.svg",
+          href: "/logo.svg",
           x: node.x - CORE_R,
           y: node.y - CORE_R,
           width: CORE_R * 2,
@@ -283,7 +284,7 @@ function highlightDesktopButton() {
 }
 
 /* ---------- 6. Ініціалізація ---------- */
-document.addEventListener("DOMContentLoaded", () => {
+function init() {
   // Велике зоряне небо на фоні
   createStarfield(document.getElementById("starfield"));
 
@@ -305,4 +306,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll('a[href="#"]').forEach((a) => {
     a.addEventListener("click", (e) => e.preventDefault());
   });
-});
+}
+
+// Next.js підключає цей скрипт вже після завантаження сторінки (<Script strategy="afterInteractive">),
+// тому подія DOMContentLoaded могла вже спрацювати. Перевіряємо стан документа.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
