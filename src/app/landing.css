@@ -1,0 +1,380 @@
+
+/* =========================================================
+   Nodi Space — Landing page
+   Підключається ЛИШЕ в src/app/page.js (не глобально), щоб правила для
+   body, h1, a тощо не діяли на інші сторінки (наприклад, /tree/[id]).
+   Структура файлу:
+   1. Змінні та базові стилі
+   2. Фон (зоряне небо)
+   3. Layout hero-секції
+   4. Ліва колонка: логотип, бейдж, заголовок, кнопки
+   5. Права колонка: прев'ю дерева навичок
+   6. Анімації
+   7. Адаптивність
+   ========================================================= */
+
+/* ---------- 1. Змінні та базові стилі ---------- */
+:root {
+  --bg-deep: #0b0a3b;
+  --bg-mid: #2b1366;
+  --violet: 190, 80, 255; /* RGB-трійки — щоб можна було писати rgba(var(--violet), .5) */
+  --blue: 96, 110, 255;
+  --lavender: #8f98f2;
+  --lavender-soft: #c9ccff;
+  --text: #ffffff;
+
+  --font-display: var(--font-open-sans), "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-rajdhani), "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-share-tech-mono), "Share Tech Mono", ui-monospace, Consolas, monospace;
+  --font-brand: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  background: #0d0a3d; /* запасний колір, щоб при overscroll не було білого */
+}
+
+/* "html body" має більшу специфічність, ніж просте "body" у globals.css,
+   тому ці правила виграють незалежно від порядку підключення стилів. */
+html body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-display);
+  overflow-x: hidden;
+  /* globals.css (Tailwind) задає body власний фон і line-height; для лендінгу вони не потрібні */
+  background: transparent;
+  line-height: normal;
+}
+
+/* Градієнтний фон — окремий fixed-шар (надійніше за background-attachment: fixed, який ігнорує iOS Safari) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 72% 45%, rgba(122, 52, 214, 0.55), transparent 70%),
+    radial-gradient(50% 40% at 15% 0%, rgba(30, 24, 130, 0.8), transparent 70%),
+    linear-gradient(180deg, #120d4d 0%, #25105f 48%, #0d0a3d 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- 2. Фон ---------- */
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- 3. Layout ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+  min-height: 100vh;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: 48px clamp(24px, 4.5vw, 64px);
+}
+
+/* ---------- 4. Ліва колонка ---------- */
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  width: clamp(120px, 11vw, 160px);
+  height: auto;
+  filter: drop-shadow(0 0 18px rgba(140, 90, 255, 0.5));
+}
+
+.brand {
+  margin: 4px 0 0;
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #f08cf0, #b58cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.badge {
+  margin-top: 32px;
+  padding: 14px 52px;
+  border-radius: 999px;
+  background: rgba(62, 56, 150, 0.7);
+  box-shadow: 0 8px 24px rgba(5, 3, 40, 0.45);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 1.9vw, 1.75rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+h1 {
+  margin: 40px 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.1vw, 2.8rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.nowrap {
+  white-space: nowrap; /* щоб "AI-Generated" не розривалося по дефісу */
+}
+
+.lead {
+  align-self: stretch;
+  margin: 36px 0 0;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--lavender);
+}
+
+/* Кнопки завантаження: Android (APK) і Windows, одна під одною */
+.downloads {
+  align-self: center;
+  width: min(100%, 380px);
+  margin-top: 48px;
+  display: grid;
+  gap: 18px;
+}
+
+/* Контурні кнопки */
+.btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 20px;
+  border: 1.5px solid #8f86f0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--lavender-soft);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  background: rgba(143, 134, 240, 0.18);
+  color: #fff;
+  box-shadow: 0 0 22px rgba(143, 134, 240, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Кнопка для ОС користувача (клас додає js/main.js) */
+.btn-outline.is-recommended {
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(135deg, #6b4df0, #b44cff);
+  box-shadow: 0 8px 24px rgba(140, 80, 255, 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid #d9c4ff;
+  outline-offset: 3px;
+}
+
+/* ---------- 5. Права колонка ---------- */
+.hero__visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 620px);
+}
+
+.preview {
+  position: relative;
+  aspect-ratio: 620 / 400;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 30% 38%, rgba(165, 80, 255, 0.7), transparent 72%),
+    radial-gradient(50% 60% at 88% 78%, rgba(90, 70, 230, 0.55), transparent 70%),
+    radial-gradient(40% 40% at 62% 8%, rgba(210, 120, 255, 0.35), transparent 70%),
+    #2a1470;
+  border: 1px solid rgba(160, 120, 255, 0.15);
+  box-shadow:
+    0 30px 80px rgba(8, 4, 40, 0.5),
+    inset 0 0 70px rgba(10, 6, 50, 0.55);
+}
+
+.preview__stars,
+.preview__tree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- SVG: дерево навичок --- */
+.edge {
+  fill: none;
+  stroke: #cdb7ff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+  transition: opacity 0.3s ease, stroke 0.3s ease;
+}
+
+.edge--solid {
+  stroke: #fff;
+  opacity: 0.95;
+}
+.edge--dotted {
+  stroke-dasharray: 1.5 5;
+  --dash-len: 6.5;
+}
+.edge--dashdot {
+  stroke-dasharray: 10 5 2 5;
+  --dash-len: 22;
+}
+.edge--dashed {
+  stroke-dasharray: 8 6;
+  --dash-len: 14;
+}
+.edge--dotted,
+.edge--dashdot,
+.edge--dashed {
+  animation: flow 2.4s linear infinite;
+}
+
+.edge.is-active {
+  stroke: #fff;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(var(--violet), 0.9));
+}
+
+.node {
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.node--violet {
+  --c: var(--violet);
+}
+.node--blue {
+  --c: var(--blue);
+}
+
+.node .star {
+  fill: rgba(var(--c), 0.12);
+  stroke: rgb(var(--c));
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(var(--c), 0.9));
+  transition: fill 0.3s ease, filter 0.3s ease;
+}
+
+.node:hover,
+.node:focus-visible {
+  transform: scale(1.18);
+}
+
+.node.is-unlocked .star {
+  fill: rgba(var(--c), 0.85);
+  filter: drop-shadow(0 0 12px rgba(var(--c), 1));
+}
+
+.node--core {
+  cursor: default;
+}
+.node--core:hover {
+  transform: none;
+}
+
+/* ---------- 6. Анімації ---------- */
+@keyframes flow {
+  to {
+    stroke-dashoffset: calc(var(--dash-len) * -1);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 7. Адаптивність ---------- */
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 72px;
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+  .hero__content {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+  .hero__visual {
+    width: min(100%, 560px);
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .badge {
+    padding-inline: 32px;
+  }
+}

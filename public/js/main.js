@@ -7,9 +7,8 @@
    1. Допоміжні константи
    2. Зоряне небо (canvas)
    3. Дерево навичок (SVG, малюється з даних)
-   4. Паралакс від миші
-   5. Підсвітка кнопки для ОС користувача
-   6. Ініціалізація
+   4. Підсвітка кнопки для ОС користувача
+   5. Ініціалізація
    ========================================================= */
 
 /* ---------- 1. Допоміжні константи ---------- */
@@ -253,37 +252,22 @@ function renderSkillTree(svg, tree) {
   refreshEdges();
 }
 
-/* ---------- 4. Паралакс від миші ---------- */
-function initParallax(container) {
-  const canFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!container || !canFinePointer || reduceMotion.matches) return;
-
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      // Нормалізуємо координати миші до діапазону [-1; 1]
-      const px = (e.clientX / window.innerWidth - 0.5) * 2;
-      const py = (e.clientY / window.innerHeight - 0.5) * 2;
-      container.style.setProperty("--px", px.toFixed(3));
-      container.style.setProperty("--py", py.toFixed(3));
-    },
-    { passive: true }
-  );
-}
-
-/* ---------- 5. Підсвітка кнопки для ОС користувача ---------- */
-function highlightDesktopButton() {
+/* ---------- 4. Підсвітка кнопки для ОС користувача ---------- */
+/** Є лише дві кнопки: Android (APK) і Windows. Для інших ОС нічого не підсвічуємо. */
+function highlightPlatformButton() {
+  const userAgent = navigator.userAgent.toLowerCase();
   const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+
   let target = null;
-  if (platform.includes("win")) target = "windows";
-  else if (platform.includes("mac")) target = "macos";
+  if (userAgent.includes("android")) target = "android";
+  else if (platform.includes("win")) target = "windows";
 
   if (target) {
     document.querySelector(`[data-platform="${target}"]`)?.classList.add("is-recommended");
   }
 }
 
-/* ---------- 6. Ініціалізація ---------- */
+/* ---------- 5. Ініціалізація ---------- */
 function init() {
   // Велике зоряне небо на фоні
   createStarfield(document.getElementById("starfield"));
@@ -298,8 +282,7 @@ function init() {
   const tree = document.getElementById("skill-tree");
   if (tree) renderSkillTree(tree, SKILL_TREE);
 
-  initParallax(document.querySelector(".hero__visual"));
-  highlightDesktopButton();
+  highlightPlatformButton();
 
   // Поки що посилання завантаження — заглушки: не стрибаємо на початок сторінки.
   // Видаліть цей блок, коли підставите реальні URL.
