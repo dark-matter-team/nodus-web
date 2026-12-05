@@ -3,7 +3,7 @@
 "use strict";
 
 /* =========================================================
-   Nodi Space — landing page
+   NodiSpace — landing page
    Структура файлу:
    1. Допоміжні константи
    2. Зоряне небо (canvas)

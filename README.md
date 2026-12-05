@@ -1,6 +1,6 @@
-# Nodi Space — Web
+# NodiSpace — Web
 
-Landing page for **Nodi Space**: an app that turns your goals into interactive,
+Landing page for **NodiSpace**: an app that turns your goals into interactive,
 AI-generated skill trees ("constellations"). Built with [Next.js](https://nextjs.org) (App Router).
 
 ## Getting started
