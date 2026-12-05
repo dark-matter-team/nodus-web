@@ -159,49 +159,130 @@ h1 {
   color: var(--lavender);
 }
 
-/* Кнопки завантаження: Android (APK) і Windows, одна під одною */
+/* Картки завантаження: 2x2. Android і Windows активні, iOS і macOS — "Soon" */
 .downloads {
-  align-self: center;
-  width: min(100%, 380px);
-  margin-top: 48px;
+  align-self: stretch;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 40px;
   display: grid;
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
 }
 
-/* Контурні кнопки */
-.btn-outline {
+.dl-card {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 54px;
-  padding: 0 20px;
-  border: 1.5px solid #8f86f0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--lavender-soft);
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(160, 150, 255, 0.18);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(26, 22, 110, 0.92), rgba(18, 15, 88, 0.92));
+  color: #fff;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Квадратна плитка з іконкою платформи */
+.dl-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(120, 130, 255, 0.16);
+}
+.dl-card__icon svg {
+  width: 24px;
+  height: 24px;
+}
+.dl-card--android .dl-card__icon {
+  background: rgba(40, 200, 150, 0.16);
+  color: #3ddc97;
+}
+.dl-card--windows .dl-card__icon {
+  background: rgba(60, 110, 255, 0.28);
+  color: #5aa2ff;
+}
+.dl-card--ios .dl-card__icon {
+  background: rgba(130, 120, 255, 0.18);
+  color: #b9b4ff;
+}
+.dl-card--macos .dl-card__icon {
+  background: rgba(190, 80, 255, 0.2);
+  color: #e6a8ff;
+}
+
+.dl-card__text {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dl-card__label {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  line-height: 1.2;
   white-space: nowrap;
-  transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #a9a6e8;
+}
+.dl-card__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dl-card__tag {
+  margin-left: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #a79bff;
+}
+.dl-card__tag--soon {
+  color: #f1c453;
 }
 
-.btn-outline:hover,
-.btn-outline:focus-visible {
-  background: rgba(143, 134, 240, 0.18);
-  color: #fff;
-  box-shadow: 0 0 22px rgba(143, 134, 240, 0.35);
-  transform: translateY(-1px);
+/* Кругла кнопка-дія справа */
+.dl-card__action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(150, 150, 255, 0.2);
+  color: #e8e6ff;
+}
+.dl-card__action svg {
+  width: 20px;
+  height: 20px;
 }
 
-/* Кнопка для ОС користувача (клас додає js/main.js) */
-.btn-outline.is-recommended {
-  border-color: transparent;
-  color: #fff;
-  background: linear-gradient(135deg, #6b4df0, #b44cff);
-  box-shadow: 0 8px 24px rgba(140, 80, 255, 0.45);
+/* Активна картка реагує на наведення */
+a.dl-card:hover,
+a.dl-card:focus-visible {
+  border-color: rgba(190, 150, 255, 0.7);
+  box-shadow: 0 0 24px rgba(150, 100, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Картка для ОС користувача (клас додає js/main.js) */
+.dl-card.is-recommended {
+  border-color: rgba(200, 150, 255, 0.75);
+  box-shadow: 0 8px 28px rgba(140, 80, 255, 0.4);
+}
+
+/* "Coming soon" — приглушена, без наведення */
+.dl-card--soon {
+  opacity: 0.85;
+  cursor: default;
 }
 
 :focus-visible {
