@@ -15,14 +15,14 @@ export default function Home() {
           <Image
             className="logo reveal"
             style={{ "--i": 0 }}
-            src="/logo.svg"
-            alt="Nodi Space logo"
+            src="/logo.png"
+            alt="NodiSpace logo"
             width={160}
             height={160}
             priority
           />
           <p className="brand reveal" style={{ "--i": 1 }}>
-            Nodi Space
+            NodiSpace
           </p>
 
           <span className="badge reveal" style={{ "--i": 2 }}>

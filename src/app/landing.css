@@ -1,6 +1,7 @@
 
+
 /* =========================================================
-   Nodi Space — Landing page
+   NodiSpace — Landing page
    Підключається ЛИШЕ в src/app/page.js (не глобально), щоб правила для
    body, h1, a тощо не діяли на інші сторінки (наприклад, /tree/[id]).
    Структура файлу:
@@ -117,11 +118,7 @@ a {
   font-weight: 700;
   font-size: clamp(1.4rem, 2vw, 1.9rem);
   letter-spacing: 0.02em;
-  text-transform: uppercase;
-  background: linear-gradient(90deg, #f08cf0, #b58cff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #f1ecff;
 }
 
 .badge {

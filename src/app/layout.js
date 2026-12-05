@@ -27,10 +27,10 @@ const shareTechMono = Share_Tech_Mono({
 });
 
 export const metadata = {
-  title: "Nodi Space — Achieve Any Goal With AI-Generated Skill Trees",
+  title: "NodiSpace — Achieve Any Goal With AI-Generated Skill Trees",
   description:
     "Transform your ambitions into interactive 2D constellations. Break down complex goals, track your progress, and master any skill step-by-step.",
-  icons: { icon: "/logo.svg" },
+  icons: { icon: "/logo.png" },
 };
 
 export const viewport = {

@@ -205,7 +205,7 @@ function renderSkillTree(svg, tree) {
       const g = svgEl("g", { class: "node node--core" });
       g.append(
         svgEl("image", {
-          href: "/logo.svg",
+          href: "/logo.png",
           x: node.x - CORE_R,
           y: node.y - CORE_R,
           width: CORE_R * 2,
