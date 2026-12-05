@@ -297,107 +297,157 @@ a.dl-card:focus-visible {
   width: min(100%, 620px);
 }
 
+/* Усі розміри всередині .preview задані в "u": 1u = 1px при ширині прев'ю 620px.
+   Завдяки container-type картки й текст масштабуються разом із прев'ю. */
 .preview {
+  --u: calc(100cqw / 620);
+  container-type: inline-size;
   position: relative;
   aspect-ratio: 620 / 400;
-  border-radius: 8px;
-  overflow: hidden;
-  background:
-    radial-gradient(60% 70% at 30% 38%, rgba(165, 80, 255, 0.7), transparent 72%),
-    radial-gradient(50% 60% at 88% 78%, rgba(90, 70, 230, 0.55), transparent 70%),
-    radial-gradient(40% 40% at 62% 8%, rgba(210, 120, 255, 0.35), transparent 70%),
-    #2a1470;
-  border: 1px solid rgba(160, 120, 255, 0.15);
-  box-shadow:
-    0 30px 80px rgba(8, 4, 40, 0.5),
-    inset 0 0 70px rgba(10, 6, 50, 0.55);
 }
 
-.preview__stars,
-.preview__tree {
+/* Фон: туманність. Поверх зображення напівпрозорий фіолетовий шар приглушує його */
+.preview__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(8 * var(--u));
+  background:
+    linear-gradient(rgba(40, 20, 108, 0.58), rgba(40, 20, 108, 0.58)),
+    url("/nebula.webp") center / cover no-repeat,
+    #2a1470;
+  box-shadow: 0 30px 80px rgba(8, 4, 40, 0.45);
+}
+
+.preview__stars {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-/* --- SVG: дерево навичок --- */
-.edge {
-  fill: none;
-  stroke: #cdb7ff;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.75;
-  transition: opacity 0.3s ease, stroke 0.3s ease;
+/* Сузір'я: трохи ширше за фон і зміщене вниз, як у макеті */
+.preview__constellation {
+  position: absolute;
+  left: -1%;
+  top: 14%;
+  width: 102%;
+  height: auto;
+  pointer-events: none;
 }
 
-.edge--solid {
-  stroke: #fff;
-  opacity: 0.95;
-}
-.edge--dotted {
-  stroke-dasharray: 1.5 5;
-  --dash-len: 6.5;
-}
-.edge--dashdot {
-  stroke-dasharray: 10 5 2 5;
-  --dash-len: 22;
-}
-.edge--dashed {
-  stroke-dasharray: 8 6;
-  --dash-len: 14;
-}
-.edge--dotted,
-.edge--dashdot,
-.edge--dashed {
-  animation: flow 2.4s linear infinite;
+/* --- Картка "Active Tree" (виступає за верхній лівий кут фону) --- */
+.active-tree {
+  position: absolute;
+  left: -9.5%;
+  top: -25%;
+  width: calc(236 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border: 1px solid rgba(200, 170, 255, 0.35);
+  border-radius: calc(12 * var(--u));
+  background: #34286e;
+  box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(10, 5, 50, 0.5);
+  font-family: var(--font-ui);
+  color: #fff;
 }
 
-.edge.is-active {
-  stroke: #fff;
-  opacity: 1;
-  filter: drop-shadow(0 0 4px rgba(var(--violet), 0.9));
+.active-tree p {
+  margin: 0;
 }
 
-.node {
-  cursor: pointer;
-  outline: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.25s ease;
+.active-tree__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.active-tree__label {
+  font-size: calc(8.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfc8f5;
+}
+.active-tree__lit {
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: rgba(150, 130, 230, 0.35);
+  font-size: calc(8.5 * var(--u));
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #efeaff;
 }
 
-.node--violet {
-  --c: var(--violet);
+.active-tree__main {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: calc(12 * var(--u));
 }
-.node--blue {
-  --c: var(--blue);
+.active-tree__avatar {
+  flex: none;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
 }
-
-.node .star {
-  fill: rgba(var(--c), 0.12);
-  stroke: rgb(var(--c));
-  stroke-width: 2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(var(--c), 0.9));
-  transition: fill 0.3s ease, filter 0.3s ease;
+.active-tree__title {
+  font-size: calc(14.5 * var(--u));
+  font-weight: 700;
+  line-height: 1.1;
 }
-
-.node:hover,
-.node:focus-visible {
-  transform: scale(1.18);
-}
-
-.node.is-unlocked .star {
-  fill: rgba(var(--c), 0.85);
-  filter: drop-shadow(0 0 12px rgba(var(--c), 1));
+.active-tree__sub {
+  margin-top: calc(2 * var(--u)) !important;
+  font-size: calc(9 * var(--u));
+  font-weight: 600;
+  color: #cfc8f5;
 }
 
-.node--core {
-  cursor: default;
+.active-tree__bar {
+  height: calc(10 * var(--u));
+  margin-top: calc(16 * var(--u));
+  border-radius: 999px;
+  background: #0f0830;
+  overflow: hidden;
 }
-.node--core:hover {
-  transform: none;
+.active-tree__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d046ee, #8b63ff);
+}
+
+.active-tree__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(14 * var(--u));
+  font-size: calc(9.5 * var(--u));
+  font-weight: 600;
+}
+.active-tree__stars {
+  color: #f0b8ff;
+}
+.active-tree__steps {
+  color: #cfc8f5;
+}
+
+/* --- Плашка "Step-by-step checklists" (виступає за нижній правий кут) --- */
+.preview__chip {
+  position: absolute;
+  left: 72.5%;
+  top: 81.5%;
+  width: calc(235 * var(--u));
+  padding: calc(10 * var(--u)) 0;
+  border: 1px solid rgba(190, 170, 255, 0.2);
+  border-radius: calc(16 * var(--u));
+  background: rgba(70, 55, 160, 0.55);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d6d0ff;
 }
 
 /* ---------- 6. Анімації ---------- */
@@ -442,12 +492,26 @@ a.dl-card:focus-visible {
     padding-bottom: 72px;
   }
   .hero__content {
+    width: 100%;
     max-width: 600px;
     margin-inline: auto;
   }
   .hero__visual {
     width: min(100%, 560px);
     margin-top: 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero__visual {
+    margin-top: 80px; /* місце для картки Active Tree, що виступає зверху */
+  }
+  .active-tree {
+    left: -2%;
+  }
+  .preview__chip {
+    left: auto;
+    right: -2%;
   }
 }
 

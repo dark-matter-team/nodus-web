@@ -66,6 +66,30 @@ function ClockIcon() {
   );
 }
 
+function AstronautAvatar() {
+  return (
+    <svg className="active-tree__avatar" viewBox="0 0 44 44" aria-hidden="true">
+      <defs>
+        <clipPath id="avatar-clip">
+          <circle cx="22" cy="22" r="20" />
+        </clipPath>
+        <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5b6bff" />
+          <stop offset="1" stopColor="#d04bff" />
+        </linearGradient>
+      </defs>
+      <circle cx="22" cy="22" r="21" fill="#2b1b72" stroke="#c64bff" strokeWidth="2" />
+      <g clipPath="url(#avatar-clip)">
+        <ellipse cx="22" cy="41" rx="14" ry="10" fill="#f3eeff" />
+        <rect x="17" y="33.5" width="10" height="3.4" rx="1.7" fill="#a46bff" />
+        <circle cx="22" cy="18" r="10.5" fill="#f3eeff" />
+        <ellipse cx="22" cy="18.5" rx="7.4" ry="5.8" fill="url(#visor)" />
+        <ellipse cx="19.2" cy="16.2" rx="2.4" ry="1.2" fill="#fff" opacity="0.55" />
+      </g>
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -166,18 +190,56 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ПРАВА КОЛОНКА: прев'ю дерева навичок */}
+        {/* ПРАВА КОЛОНКА: туманність із сузір'ям + дві плаваючі картки */}
         <section className="hero__visual reveal" style={{ "--i": 3 }} aria-label="Skill tree preview">
           <div className="preview">
-            <canvas className="preview__stars" aria-hidden="true" />
-            {/* SVG дерева генерується у public/js/main.js */}
-            <svg
-              id="skill-tree"
-              className="preview__tree"
-              viewBox="0 0 620 400"
-              role="group"
-              aria-label="Interactive skill tree. Click a star to unlock it."
+            {/* Фон: туманність + дрібні зірки (canvas малює public/js/main.js) */}
+            <div className="preview__bg">
+              <canvas className="preview__stars" aria-hidden="true" />
+            </div>
+
+            {/* Сузір'я (картинка з Figma): розблоковані зірки складають літеру N */}
+            <Image
+              className="preview__constellation"
+              src="/constellation.png"
+              alt="Skill tree: unlocked stars form the letter N, locked stars are still ahead"
+              width={1280}
+              height={580}
             />
+
+            {/* Картка "Active Tree" */}
+            <div className="active-tree">
+              <div className="active-tree__top">
+                <span className="active-tree__label">
+                  <span aria-hidden="true">★</span> Active Tree
+                </span>
+                <span className="active-tree__lit">✦ 67% Lit</span>
+              </div>
+
+              <div className="active-tree__main">
+                <AstronautAvatar />
+                <div>
+                  <p className="active-tree__title">UI Design</p>
+                  <p className="active-tree__sub">8 / 12 nodes</p>
+                </div>
+              </div>
+
+              <div className="active-tree__bar" role="progressbar" aria-valuenow={67} aria-valuemin={0} aria-valuemax={100}>
+                <span style={{ width: "67%" }} />
+              </div>
+
+              <div className="active-tree__bottom">
+                <span className="active-tree__stars">✦ 2 stars active</span>
+                <span className="active-tree__steps">4 steps</span>
+              </div>
+            </div>
+
+            {/* Плашка внизу праворуч */}
+            <div className="preview__chip">
+              <span aria-hidden="true">✅</span> Step-by-step
+              <br />
+              checklists
+            </div>
           </div>
         </section>
       </main>

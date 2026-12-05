@@ -1,4 +1,5 @@
 
+
 "use strict";
 
 /* =========================================================
@@ -6,23 +7,12 @@
    Структура файлу:
    1. Допоміжні константи
    2. Зоряне небо (canvas)
-   3. Дерево навичок (SVG, малюється з даних)
-   4. Підсвітка кнопки для ОС користувача
-   5. Ініціалізація
+   3. Підсвітка картки завантаження для ОС користувача
+   4. Ініціалізація
    ========================================================= */
 
 /* ---------- 1. Допоміжні константи ---------- */
-const SVG_NS = "http://www.w3.org/2000/svg";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-/** Створює SVG-елемент із заданими атрибутами. */
-function svgEl(tag, attrs = {}) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attrs)) {
-    el.setAttribute(name, value);
-  }
-  return el;
-}
 
 /* ---------- 2. Зоряне небо ---------- */
 /**
@@ -92,168 +82,8 @@ function createStarfield(canvas, { density = 0.00012, maxRadius = 1.4, color = "
   document.addEventListener("visibilitychange", start);
 }
 
-/* ---------- 3. Дерево навичок ---------- */
-/**
- * Дані дерева. Координати — у системі viewBox="0 0 620 400".
- * Щоб змінити дерево, достатньо відредагувати ці два масиви.
- */
-const SKILL_TREE = {
-  nodes: [
-    { id: "core", type: "core", x: 110, y: 209 },
-    { id: "a", x: 207, y: 208, tone: "violet" },
-    { id: "b", x: 271, y: 118, tone: "violet" },
-    { id: "c", x: 330, y: 208, tone: "violet" },
-    { id: "d", x: 265, y: 291, tone: "violet" },
-    { id: "e", x: 364, y: 291, tone: "violet" },
-    { id: "f", x: 430, y: 208, tone: "blue" },
-    { id: "g", x: 527, y: 208, tone: "blue" },
-  ],
-  // [звідки, куди, стиль лінії]
-  edges: [
-    ["core", "a", "solid"],
-    ["a", "b", "dotted"],
-    ["a", "c", "dotted"],
-    ["a", "d", "dotted"],
-    ["b", "c", "dotted"],
-    ["d", "c", "dotted"],
-    ["d", "e", "dotted"],
-    ["e", "f", "dotted"],
-    ["c", "f", "dashdot"],
-    ["f", "g", "dashed"],
-  ],
-};
-
-const STAR_OUTER_R = 19;
-const STAR_INNER_R = 8;
-const CORE_R = 38;
-const EDGE_GAP = 6; // відступ лінії від краю вузла
-
-/** Координати вершин п'ятикутної зірки (10 точок: зовнішня/внутрішня по черзі). */
-function starPoints(cx, cy, outer, inner) {
-  const points = [];
-  for (let i = 0; i < 10; i++) {
-    const radius = i % 2 === 0 ? outer : inner;
-    const angle = (Math.PI / 5) * i - Math.PI / 2; // починаємо з верхньої вершини
-    points.push(`${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`);
-  }
-  return points.join(" ");
-}
-
-function renderSkillTree(svg, tree) {
-  const byId = new Map(tree.nodes.map((n) => [n.id, n]));
-  const radiusOf = (n) => (n.type === "core" ? CORE_R : STAR_OUTER_R);
-
-  // <defs>: стрілка на кінці лінії
-  const defs = svgEl("defs");
-  const marker = svgEl("marker", {
-    id: "arrow",
-    viewBox: "0 0 10 10",
-    refX: "9",
-    refY: "5",
-    markerWidth: "7",
-    markerHeight: "7",
-    markerUnits: "userSpaceOnUse",
-    orient: "auto",
-  });
-  marker.append(svgEl("path", { d: "M0 1 L10 5 L0 9 z", fill: "#d9c4ff" }));
-  defs.append(marker);
-  svg.append(defs);
-
-  // Лінії малюємо першими, щоб вузли були поверх
-  const edgesLayer = svgEl("g");
-  const edgeEls = [];
-
-  for (const [fromId, toId, style] of tree.edges) {
-    const from = byId.get(fromId);
-    const to = byId.get(toId);
-
-    // Вектор від A до B та його довжина
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const len = Math.hypot(dx, dy);
-    const ux = dx / len;
-    const uy = dy / len;
-
-    // Скорочуємо відрізок з обох боків на радіус вузла + відступ
-    const startOffset = radiusOf(from) + EDGE_GAP;
-    const endOffset = radiusOf(to) + EDGE_GAP;
-
-    const line = svgEl("line", {
-      class: `edge edge--${style}`,
-      x1: (from.x + ux * startOffset).toFixed(2),
-      y1: (from.y + uy * startOffset).toFixed(2),
-      x2: (to.x - ux * endOffset).toFixed(2),
-      y2: (to.y - uy * endOffset).toFixed(2),
-      "marker-end": "url(#arrow)",
-    });
-    edgesLayer.append(line);
-    edgeEls.push({ line, fromId, toId });
-  }
-  svg.append(edgesLayer);
-
-  // Вузли
-  const unlocked = new Set(["core"]); // ядро завжди "розблоковане"
-
-  function refreshEdges() {
-    for (const { line, fromId, toId } of edgeEls) {
-      line.classList.toggle("is-active", unlocked.has(fromId) && unlocked.has(toId));
-    }
-  }
-
-  for (const node of tree.nodes) {
-    if (node.type === "core") {
-      const g = svgEl("g", { class: "node node--core" });
-      g.append(
-        svgEl("image", {
-          href: "/logo.png",
-          x: node.x - CORE_R,
-          y: node.y - CORE_R,
-          width: CORE_R * 2,
-          height: CORE_R * 2,
-        })
-      );
-      svg.append(g);
-      continue;
-    }
-
-    const g = svgEl("g", {
-      class: `node node--${node.tone}`,
-      tabindex: "0",
-      role: "button",
-      "aria-pressed": "false",
-      "aria-label": `Skill ${node.id.toUpperCase()}`,
-    });
-    g.append(
-      svgEl("polygon", {
-        class: "star",
-        points: starPoints(node.x, node.y, STAR_OUTER_R, STAR_INNER_R),
-      })
-    );
-
-    const toggle = () => {
-      const isOn = g.classList.toggle("is-unlocked");
-      g.setAttribute("aria-pressed", String(isOn));
-      if (isOn) unlocked.add(node.id);
-      else unlocked.delete(node.id);
-      refreshEdges();
-    };
-
-    g.addEventListener("click", toggle);
-    g.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    });
-
-    svg.append(g);
-  }
-
-  refreshEdges();
-}
-
-/* ---------- 4. Підсвітка кнопки для ОС користувача ---------- */
-/** Є лише дві кнопки: Android (APK) і Windows. Для інших ОС нічого не підсвічуємо. */
+/* ---------- 3. Підсвітка картки для ОС користувача ---------- */
+/** Активні лише дві картки: Android (APK) і Windows. Для інших ОС нічого не підсвічуємо. */
 function highlightPlatformButton() {
   const userAgent = navigator.userAgent.toLowerCase();
   const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
@@ -267,7 +97,7 @@ function highlightPlatformButton() {
   }
 }
 
-/* ---------- 5. Ініціалізація ---------- */
+/* ---------- 4. Ініціалізація ---------- */
 function init() {
   // Велике зоряне небо на фоні
   createStarfield(document.getElementById("starfield"));
@@ -277,10 +107,6 @@ function init() {
   if (previewStars) {
     createStarfield(previewStars, { density: 0.0004, maxRadius: 1.1, color: "230,210,255" });
   }
-
-  // Дерево навичок
-  const tree = document.getElementById("skill-tree");
-  if (tree) renderSkillTree(tree, SKILL_TREE);
 
   highlightPlatformButton();
 
