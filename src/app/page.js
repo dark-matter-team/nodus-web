@@ -133,7 +133,9 @@ export default function Home() {
                 <AndroidIcon />
               </span>
               <span className="dl-card__text">
-                <span className="dl-card__label">Download · Google Drive</span>
+                <span className="dl-card__label">
+                  Download<span className="dl-card__src"> · Google Drive</span>
+                </span>
                 <span className="dl-card__title">
                   Android <span className="dl-card__tag">· .apk</span>
                 </span>
