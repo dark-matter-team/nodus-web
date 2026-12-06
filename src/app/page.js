@@ -1,114 +1,253 @@
+
 import Image from "next/image";
+import Script from "next/script";
+import "./landing.css";
+
+/* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
+function AndroidIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {/* голова: півколо з двома "очима" (evenodd робить з кіл отвори) */}
+      <path
+        fillRule="evenodd"
+        d="M6.5 9.2a5.5 5.5 0 0 1 11 0H6.5zM9.6 6.3a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm4.8 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5z"
+      />
+      {/* антенки */}
+      <path d="M8.3 4.3 7.2 2.6M15.7 4.3l1.1-1.7" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      {/* тулуб, руки, ноги */}
+      <rect x="6.5" y="10.2" width="11" height="7.6" rx="1.4" />
+      <rect x="3.6" y="10.2" width="2" height="5.8" rx="1" />
+      <rect x="18.4" y="10.2" width="2" height="5.8" rx="1" />
+      <rect x="8.9" y="16.4" width="2.1" height="4.4" rx="1.05" />
+      <rect x="13" y="16.4" width="2.1" height="4.4" rx="1.05" />
+    </svg>
+  );
+}
+
+function WindowsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3 5.4 10.4 4.4v6.9H3V5.4zM11.4 4.25 21 3v8.3h-9.6V4.25zM3 12.3h7.4v6.9L3 18.2v-5.9zM11.4 12.3H21V21l-9.6-1.3v-7.4z" />
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="7" y="2.5" width="10" height="19" rx="2.4" />
+      <path d="M11 18.5h2" />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.4 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.1 6c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  );
+}
+
+function AstronautAvatar() {
+  return (
+    <svg className="active-tree__avatar" viewBox="0 0 44 44" aria-hidden="true">
+      <defs>
+        <clipPath id="avatar-clip">
+          <circle cx="22" cy="22" r="20" />
+        </clipPath>
+        <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5b6bff" />
+          <stop offset="1" stopColor="#d04bff" />
+        </linearGradient>
+      </defs>
+      <circle cx="22" cy="22" r="21" fill="#2b1b72" stroke="#c64bff" strokeWidth="2" />
+      <g clipPath="url(#avatar-clip)">
+        <ellipse cx="22" cy="41" rx="14" ry="10" fill="#f3eeff" />
+        <rect x="17" y="33.5" width="10" height="3.4" rx="1.7" fill="#a46bff" />
+        <circle cx="22" cy="18" r="10.5" fill="#f3eeff" />
+        <ellipse cx="22" cy="18.5" rx="7.4" ry="5.8" fill="url(#visor)" />
+        <ellipse cx="19.2" cy="16.2" rx="2.4" ry="1.2" fill="#fff" opacity="0.55" />
+      </g>
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
-    // ЗМІНЕНО: Радіальний градієнт, який створює світле світіння по центру і темнішає до країв
-    <main className="min-h-screen bg-[radial-gradient(circle_at_center,_#4a158c_0%,_#120b2e_45%,_#070314_100%)] text-white font-sans selection:bg-purple-500/30">
-      
-      {/* Навігація / Логотип (ЗМІНЕНО: Повернуто вліво) */}
-      <nav className="p-8 flex justify-start">
-        <div className="flex flex-col items-start gap-2">
-          {/* SVG Логотипу NX */}
-          <div className="text-5xl font-thin tracking-widest text-[#a855f7] border border-[#a855f7]/30 p-4 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-            N<span className="opacity-50">X</span>
-          </div>
-          <span className="text-xl font-bold tracking-[0.2em] text-[#e9d5ff]">NODUS</span>
-        </div>
-      </nav>
+    <>
+      {/* Фонове зоряне небо (малюється в public/js/main.js) */}
+      <canvas id="starfield" aria-hidden="true" />
 
-      {/* Головний контент */}
-      <div className="max-w-7xl mx-auto px-8 py-12 flex flex-col lg:flex-row items-center justify-between gap-16">
-        
-        {/* Ліва колонка: Текст і кнопки */}
-        <div className="flex-1 flex flex-col items-start gap-8 max-w-xl">
-          
-          {/* Бейдж "Powered by AI" */}
-          <div className="flex items-center gap-2 bg-gradient-to-r from-purple-900/40 to-blue-900/40 border border-purple-500/20 rounded-full px-5 py-2 backdrop-blur-md">
-            <span className="text-yellow-200">✨</span>
-            <span className="text-sm font-semibold tracking-wider text-purple-100">POWERED BY AI</span>
-          </div>
-
-          {/* Заголовок */}
-          <h1 className="text-5xl lg:text-6xl font-bold leading-tight text-white">
-            Achieve Any Goal With <br />
-            AI-Generated Skill Trees
-          </h1>
-
-          {/* Опис */}
-          <p className="text-lg text-purple-200/70 leading-relaxed">
-            Transform your ambitions into interactive 2D constellations. 
-            Break down complex goals, track your progress, and master any skill step-by-step.
+      <main className="hero">
+        {/* ЛІВА КОЛОНКА: текст і кнопки */}
+        <section className="hero__content">
+          <Image
+            className="logo reveal"
+            style={{ "--i": 0 }}
+            src="/logo.png"
+            alt="NodiSpace logo"
+            width={160}
+            height={160}
+            priority
+          />
+          <p className="brand reveal" style={{ "--i": 1 }}>
+            NodiSpace
           </p>
 
-          {/* Кнопки завантаження (Прозорі з рамкою, сітка 2x2) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 w-full max-w-[500px]">
-            
-            {/* 1. App Store */}
-            <a
-              href="#"
-              className="flex items-center justify-center gap-3 bg-white/5 border border-white/20 rounded-xl h-[60px] hover:bg-white/10 hover:border-white/40 transition-all backdrop-blur-sm"
-            >
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.95 5.39c.65-.78 1.09-1.86.97-2.94-.94.04-2.08.63-2.75 1.41-.58.67-1.09 1.77-.95 2.83 1.05.08 2.12-.53 2.73-1.3z"/>
-              </svg>
-              <div className="flex flex-col items-start justify-center">
-                <span className="text-[9px] uppercase tracking-wide opacity-70 leading-tight">Download on the</span>
-                <span className="text-[17px] font-semibold leading-tight">App Store</span>
-              </div>
-            </a>
+          <span className="badge reveal" style={{ "--i": 2 }}>
+            <span aria-hidden="true">✨</span> Powered by AI
+          </span>
 
-            {/* 2. Windows */}
-            <a
-              href="#"
-              className="flex items-center justify-center border border-purple-400/40 rounded-xl h-[60px] hover:bg-purple-500/20 hover:border-purple-300 transition-all backdrop-blur-sm"
-            >
-              <span className="text-[12px] font-bold tracking-widest text-purple-100 uppercase text-center leading-snug">
-                DOWNLOAD FOR WINDOWS
+          <h1 className="reveal" style={{ "--i": 3 }}>
+            Achieve Any Goal With <span className="nowrap">AI-Generated</span> Skill Trees
+          </h1>
+
+          <p className="lead reveal" style={{ "--i": 4 }}>
+            Transform your ambitions into interactive 2D constellations. Break down
+            complex goals, track your progress, and master any skill step-by-step.
+          </p>
+
+          {/* До демо працюють лише Android (.apk) і Windows (.msi); iOS і macOS — "Soon".
+              href="#" це заглушки до справжніх посилань. data-platform потрібен для js/main.js */}
+          <div className="downloads reveal" style={{ "--i": 5 }}>
+            <a className="dl-card dl-card--android" href="#" data-platform="android">
+              <span className="dl-card__icon">
+                <AndroidIcon />
+              </span>
+              <span className="dl-card__text">
+                <span className="dl-card__label">
+                  Download<span className="dl-card__src"> · Google Drive</span>
+                </span>
+                <span className="dl-card__title">
+                  Android <span className="dl-card__tag">· .apk</span>
+                </span>
+              </span>
+              <span className="dl-card__action">
+                <DownloadIcon />
               </span>
             </a>
 
-            {/* 3. Google Play */}
-            <a
-              href="#"
-              className="flex items-center justify-center gap-3 bg-white/5 border border-white/20 rounded-xl h-[60px] hover:bg-white/10 hover:border-white/40 transition-all backdrop-blur-sm"
-            >
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-                <path d="M3.609 1.814L13.792 12 3.61 22.186a1.455 1.455 0 0 1-.61-.168V1.982c.21-.115.42-.15.61-.168zm11.183 11.183l2.063 2.063-11.472 6.623 9.409-8.686zM4.19 2.915l11.472 6.623-2.063 2.063L4.19 2.915zm12.536 7.647l2.844 1.642c.818.472.818 1.243 0 1.715l-2.844 1.642-2.324-2.324 2.324-2.675z"/>
-              </svg>
-              <div className="flex flex-col items-start justify-center">
-                <span className="text-[9px] uppercase tracking-wide opacity-70 leading-tight">Get it on</span>
-                <span className="text-[17px] font-semibold leading-tight">Google Play</span>
-              </div>
-            </a>
-
-            {/* 4. macOS */}
-            <a
-              href="#"
-              className="flex items-center justify-center border border-purple-400/40 rounded-xl h-[60px] hover:bg-purple-500/20 hover:border-purple-300 transition-all backdrop-blur-sm"
-            >
-              <span className="text-[12px] font-bold tracking-widest text-purple-100 uppercase text-center leading-snug">
-                DOWNLOAD FOR MACOS
+            <a className="dl-card dl-card--windows" href="#" data-platform="windows">
+              <span className="dl-card__icon">
+                <WindowsIcon />
+              </span>
+              <span className="dl-card__text">
+                <span className="dl-card__label">Download for</span>
+                <span className="dl-card__title">
+                  Windows <span className="dl-card__tag">· .msi</span>
+                </span>
+              </span>
+              <span className="dl-card__action">
+                <DownloadIcon />
               </span>
             </a>
-            
-          </div>
-        </div>
 
-        {/* Права колонка (Зображення) */}
-        <div className="flex-1 w-full max-w-2xl relative">
-          <div className="aspect-[16/10] rounded-2xl border border-purple-500/20 overflow-hidden shadow-[0_0_40px_rgba(107,33,168,0.3)] relative bg-[#180b33]">
-            
-            <div className="absolute inset-0 bg-[url('/space.jpg')] bg-cover bg-center opacity-60 mix-blend-screen" />
-            
-            {/* Бейдж "Daily Streak" */}
-            <div className="absolute bottom-6 right-6 flex items-center gap-2 bg-purple-900/40 backdrop-blur-md border border-purple-400/30 rounded-full px-5 py-2 shadow-lg z-10">
-              <span className="text-orange-400">🔥</span>
-              <span className="text-xs font-bold text-purple-100 tracking-widest">DAILY STREAK</span>
+            <div className="dl-card dl-card--ios dl-card--soon" aria-disabled="true">
+              <span className="dl-card__icon">
+                <PhoneIcon />
+              </span>
+              <span className="dl-card__text">
+                <span className="dl-card__label">Coming soon</span>
+                <span className="dl-card__title">
+                  iOS <span className="dl-card__tag dl-card__tag--soon">· Soon</span>
+                </span>
+              </span>
+              <span className="dl-card__action">
+                <ClockIcon />
+              </span>
+            </div>
+
+            <div className="dl-card dl-card--macos dl-card--soon" aria-disabled="true">
+              <span className="dl-card__icon">
+                <AppleIcon />
+              </span>
+              <span className="dl-card__text">
+                <span className="dl-card__label">Coming soon</span>
+                <span className="dl-card__title">
+                  macOS <span className="dl-card__tag dl-card__tag--soon">· Soon</span>
+                </span>
+              </span>
+              <span className="dl-card__action">
+                <ClockIcon />
+              </span>
             </div>
           </div>
-        </div>
+        </section>
 
-      </div>
-    </main>
+        {/* ПРАВА КОЛОНКА: туманність із сузір'ям + дві плаваючі картки */}
+        <section className="hero__visual reveal" style={{ "--i": 3 }} aria-label="Skill tree preview">
+          <div className="preview">
+            {/* Фон: туманність + дрібні зірки (canvas малює public/js/main.js) */}
+            <div className="preview__bg">
+              <canvas className="preview__stars" aria-hidden="true" />
+            </div>
+
+            {/* Сузір'я (картинка з Figma): розблоковані зірки складають літеру N */}
+            <Image
+              className="preview__constellation"
+              src="/constellation.png"
+              alt="Skill tree: unlocked stars form the letter N, locked stars are still ahead"
+              width={1280}
+              height={580}
+            />
+
+            {/* Картка "Active Tree" */}
+            <div className="active-tree">
+              <div className="active-tree__top">
+                <span className="active-tree__label">
+                  <span aria-hidden="true">★</span> Active Tree
+                </span>
+                <span className="active-tree__lit">✦ 67% Lit</span>
+              </div>
+
+              <div className="active-tree__main">
+                <AstronautAvatar />
+                <div>
+                  <p className="active-tree__title">UI Design</p>
+                  <p className="active-tree__sub">8 / 12 nodes</p>
+                </div>
+              </div>
+
+              <div className="active-tree__bar" role="progressbar" aria-valuenow={67} aria-valuemin={0} aria-valuemax={100}>
+                <span style={{ width: "67%" }} />
+              </div>
+
+              <div className="active-tree__bottom">
+                <span className="active-tree__stars">✦ 2 stars active</span>
+                <span className="active-tree__steps">4 steps</span>
+              </div>
+            </div>
+
+            {/* Плашка внизу праворуч */}
+            <div className="preview__chip">
+              <span aria-hidden="true">✅</span> Step-by-step
+              <br />
+              checklists
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Скрипт лежить у public/js. afterInteractive = запуск після того, як Next.js підключив сторінку */}
+      <Script src="/js/main.js" strategy="afterInteractive" />
+    </>
   );
 }
