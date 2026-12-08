@@ -1,0 +1,530 @@
+
+
+/* =========================================================
+   NodiSpace — Landing page
+   Підключається ЛИШЕ в src/app/page.js (не глобально), щоб правила для
+   body, h1, a тощо не діяли на інші сторінки (наприклад, /tree/[id]).
+   Структура файлу:
+   1. Змінні та базові стилі
+   2. Фон (зоряне небо)
+   3. Layout hero-секції
+   4. Ліва колонка: логотип, бейдж, заголовок, кнопки
+   5. Права колонка: прев'ю дерева навичок
+   6. Анімації
+   7. Адаптивність
+   ========================================================= */
+
+/* ---------- 1. Змінні та базові стилі ---------- */
+:root {
+  --bg-deep: #0b0a3b;
+  --bg-mid: #2b1366;
+  --violet: 190, 80, 255; /* RGB-трійки — щоб можна було писати rgba(var(--violet), .5) */
+  --blue: 96, 110, 255;
+  --lavender: #8f98f2;
+  --lavender-soft: #c9ccff;
+  --text: #ffffff;
+
+  --font-display: var(--font-open-sans), "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-rajdhani), "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-share-tech-mono), "Share Tech Mono", ui-monospace, Consolas, monospace;
+  --font-brand: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  background: #0d0a3d; /* запасний колір, щоб при overscroll не було білого */
+}
+
+/* "html body" має більшу специфічність, ніж просте "body" у globals.css,
+   тому ці правила виграють незалежно від порядку підключення стилів. */
+html body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-display);
+  overflow-x: hidden;
+  /* globals.css (Tailwind) задає body власний фон і line-height; для лендінгу вони не потрібні */
+  background: transparent;
+  line-height: normal;
+}
+
+/* Градієнтний фон — окремий fixed-шар (надійніше за background-attachment: fixed, який ігнорує iOS Safari) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 72% 45%, rgba(122, 52, 214, 0.55), transparent 70%),
+    radial-gradient(50% 40% at 15% 0%, rgba(30, 24, 130, 0.8), transparent 70%),
+    linear-gradient(180deg, #120d4d 0%, #25105f 48%, #0d0a3d 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- 2. Фон ---------- */
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- 3. Layout ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+  min-height: 100vh;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: 48px clamp(24px, 4.5vw, 64px);
+}
+
+/* ---------- 4. Ліва колонка ---------- */
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  width: clamp(120px, 11vw, 160px);
+  height: auto;
+  filter: drop-shadow(0 0 18px rgba(140, 90, 255, 0.5));
+}
+
+.brand {
+  margin: 4px 0 0;
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  letter-spacing: 0.02em;
+  color: #f1ecff;
+}
+
+.badge {
+  margin-top: 32px;
+  padding: 14px 52px;
+  border-radius: 999px;
+  background: rgba(62, 56, 150, 0.7);
+  box-shadow: 0 8px 24px rgba(5, 3, 40, 0.45);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 1.9vw, 1.75rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+h1 {
+  margin: 40px 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.1vw, 2.8rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.nowrap {
+  white-space: nowrap; /* щоб "AI-Generated" не розривалося по дефісу */
+}
+
+.lead {
+  align-self: stretch;
+  margin: 36px 0 0;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--lavender);
+}
+
+/* Картки завантаження: 2x2. Android і Windows активні, iOS і macOS — "Soon" */
+.downloads {
+  align-self: stretch;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 40px;
+  container-type: inline-size; /* щоб @container нижче знав ширину блоку */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.dl-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(160, 150, 255, 0.18);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(26, 22, 110, 0.92), rgba(18, 15, 88, 0.92));
+  color: #fff;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Квадратна плитка з іконкою платформи */
+.dl-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(120, 130, 255, 0.16);
+}
+.dl-card__icon svg {
+  width: 24px;
+  height: 24px;
+}
+.dl-card--android .dl-card__icon {
+  background: rgba(40, 200, 150, 0.16);
+  color: #3ddc97;
+}
+.dl-card--windows .dl-card__icon {
+  background: rgba(60, 110, 255, 0.28);
+  color: #5aa2ff;
+}
+.dl-card--ios .dl-card__icon {
+  background: rgba(130, 120, 255, 0.18);
+  color: #b9b4ff;
+}
+.dl-card--macos .dl-card__icon {
+  background: rgba(190, 80, 255, 0.2);
+  color: #e6a8ff;
+}
+
+.dl-card__text {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dl-card__label {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #a9a6e8;
+}
+.dl-card__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dl-card__tag {
+  margin-left: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #a79bff;
+}
+.dl-card__tag--soon {
+  color: #f1c453;
+}
+
+/* Кругла кнопка-дія справа */
+.dl-card__action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(150, 150, 255, 0.2);
+  color: #e8e6ff;
+}
+.dl-card__action svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Активна картка реагує на наведення */
+a.dl-card:hover,
+a.dl-card:focus-visible {
+  border-color: rgba(190, 150, 255, 0.7);
+  box-shadow: 0 0 24px rgba(150, 100, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Дві колонки, але вони ще вузькі: "· Google Drive" не влазить, тож ховаємо його */
+@container (min-width: 534px) and (max-width: 575px) {
+  .dl-card__src {
+    display: none;
+  }
+}
+
+/* Картка для ОС користувача (клас додає js/main.js) */
+.dl-card.is-recommended {
+  border-color: rgba(200, 150, 255, 0.75);
+  box-shadow: 0 8px 28px rgba(140, 80, 255, 0.4);
+}
+
+/* "Coming soon" — приглушена, без наведення */
+.dl-card--soon {
+  opacity: 0.85;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid #d9c4ff;
+  outline-offset: 3px;
+}
+
+/* ---------- 5. Права колонка ---------- */
+.hero__visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 620px);
+}
+
+/* Усі розміри всередині .preview задані в "u": 1u = 1px при ширині прев'ю 620px.
+   Завдяки container-type картки й текст масштабуються разом із прев'ю. */
+.preview {
+  --u: calc(100cqw / 620);
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 620 / 400;
+}
+
+/* Фон: туманність. Поверх зображення напівпрозорий фіолетовий шар приглушує його */
+.preview__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(8 * var(--u));
+  background:
+    linear-gradient(rgba(40, 20, 108, 0.58), rgba(40, 20, 108, 0.58)),
+    url("/nebula.webp") center / cover no-repeat,
+    #2a1470;
+  box-shadow: 0 30px 80px rgba(8, 4, 40, 0.45);
+}
+
+.preview__stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Сузір'я: трохи ширше за фон і зміщене вниз, як у макеті */
+.preview__constellation {
+  position: absolute;
+  left: -1%;
+  top: 14%;
+  width: 102%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* --- Картка "Active Tree" (виступає за верхній лівий кут фону) --- */
+.active-tree {
+  position: absolute;
+  left: -9.5%;
+  top: -25%;
+  width: calc(236 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border: 1px solid rgba(200, 170, 255, 0.35);
+  border-radius: calc(12 * var(--u));
+  background: #34286e;
+  box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(10, 5, 50, 0.5);
+  font-family: var(--font-ui);
+  color: #fff;
+}
+
+.active-tree p {
+  margin: 0;
+}
+
+.active-tree__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.active-tree__label {
+  font-size: calc(8.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfc8f5;
+}
+.active-tree__lit {
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: rgba(150, 130, 230, 0.35);
+  font-size: calc(8.5 * var(--u));
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #efeaff;
+}
+
+.active-tree__main {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: calc(12 * var(--u));
+}
+.active-tree__avatar {
+  flex: none;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+}
+.active-tree__title {
+  font-size: calc(14.5 * var(--u));
+  font-weight: 700;
+  line-height: 1.1;
+}
+.active-tree__sub {
+  margin-top: calc(2 * var(--u)) !important;
+  font-size: calc(9 * var(--u));
+  font-weight: 600;
+  color: #cfc8f5;
+}
+
+.active-tree__bar {
+  height: calc(10 * var(--u));
+  margin-top: calc(16 * var(--u));
+  border-radius: 999px;
+  background: #0f0830;
+  overflow: hidden;
+}
+.active-tree__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d046ee, #8b63ff);
+}
+
+.active-tree__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(14 * var(--u));
+  font-size: calc(9.5 * var(--u));
+  font-weight: 600;
+}
+.active-tree__stars {
+  color: #f0b8ff;
+}
+.active-tree__steps {
+  color: #cfc8f5;
+}
+
+/* --- Плашка "Step-by-step checklists" (виступає за нижній правий кут) --- */
+.preview__chip {
+  position: absolute;
+  left: 72.5%;
+  top: 81.5%;
+  width: calc(235 * var(--u));
+  padding: calc(10 * var(--u)) 0;
+  border: 1px solid rgba(190, 170, 255, 0.2);
+  border-radius: calc(16 * var(--u));
+  background: rgba(70, 55, 160, 0.55);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d6d0ff;
+}
+
+/* ---------- 6. Анімації ---------- */
+@keyframes flow {
+  to {
+    stroke-dashoffset: calc(var(--dash-len) * -1);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 7. Адаптивність ---------- */
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 72px;
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+  .hero__content {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+  }
+  .hero__visual {
+    width: min(100%, 560px);
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero__visual {
+    margin-top: 80px; /* місце для картки Active Tree, що виступає зверху */
+  }
+  .active-tree {
+    left: -2%;
+  }
+  .preview__chip {
+    left: auto;
+    right: -2%;
+  }
+}
+
+@media (max-width: 480px) {
+  .badge {
+    padding-inline: 32px;
+  }
+}
