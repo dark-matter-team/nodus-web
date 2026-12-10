@@ -1,15 +1,17 @@
 'use client';
 
+import { useTheme } from '@/lib/useTheme';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { fetchPublicRoadmaps } from '@/lib/publicRoadmapsApi';
 import RoadmapCard from './RoadmapCard';
+import StarfieldCanvas from './StarfieldCanvas';
 
 const PAGE_SIZE = 12;
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 export default function PublicCatalog() {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, toggleTheme] = useTheme();
   const [searchInput, setSearchInput] = useState('');
   const [tagInput, setTagInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -151,21 +153,18 @@ export default function PublicCatalog() {
         isDark ? 'text-white' : 'text-purple-950'
       }`}
     >
-      {/* Background gradient & space texture matching TreeViewer */}
+      {/* Мінімалістичний градієнтний фон + зоряне небо як на лендінгу та в переглядачі */}
       <div
-        className={`pointer-events-none fixed inset-0 transition-colors duration-700 ${
-          isDark
-            ? 'bg-[#0b0a3b] bg-[radial-gradient(circle_at_30%_38%,_#2b1366_0%,_#0b0a3b_100%)]'
-            : 'bg-[#f08cf0] bg-[radial-gradient(circle_at_50%_50%,_#f08cf0_0%,_#d278ff_100%)]'
-        }`}
+        className="pointer-events-none fixed inset-0 transition-all duration-700"
+        style={{
+          background: isDark
+            ? 'radial-gradient(60% 55% at 72% 45%, rgba(122, 52, 214, 0.55), transparent 70%), radial-gradient(50% 40% at 15% 0%, rgba(30, 24, 130, 0.8), transparent 70%), linear-gradient(180deg, #120d4d 0%, #25105f 48%, #0d0a3d 100%)'
+            : 'radial-gradient(circle at 50% 50%, #f08cf0 0%, #d278ff 100%)',
+        }}
       />
-      <div
-        className={`pointer-events-none fixed inset-0 bg-[url('/space.jpg')] bg-cover bg-center transition-all duration-700 ${
-          isDark
-            ? 'opacity-30 mix-blend-screen'
-            : 'opacity-10 mix-blend-overlay brightness-110 contrast-125'
-        }`}
-      />
+      <div className="pointer-events-none fixed inset-0">
+        <StarfieldCanvas isDark={isDark} density={0.00012} maxRadius={1.4} />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 py-10 sm:px-8">
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
@@ -181,7 +180,7 @@ export default function PublicCatalog() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setIsDark((prev) => !prev)}
+              onClick={toggleTheme}
               className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-colors ${
                 isDark
                   ? 'border-purple-400/35 bg-white/5 text-purple-100 hover:bg-white/10'
@@ -220,7 +219,7 @@ export default function PublicCatalog() {
                   : 'border-white/70 bg-white/45 text-purple-950 hover:bg-white/65'
               }`}
             >
-              Back to Home
+              Download App
             </Link>
           </div>
         </header>
@@ -254,7 +253,7 @@ export default function PublicCatalog() {
             type="text"
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
-            placeholder="Filter by tag (e.g. python)"
+            placeholder="Filter by tag..."
             aria-label="Filter by tag"
             className={`rounded-xl border px-4 py-2.5 text-sm focus:outline-none md:col-span-3 ${inputClass}`}
           />

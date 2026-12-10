@@ -1,24 +1,14 @@
-
-
 /* =========================================================
    NodiSpace — Landing page
-   Підключається ЛИШЕ в src/app/page.js (не глобально), щоб правила для
-   body, h1, a тощо не діяли на інші сторінки (наприклад, /tree/[id]).
-   Структура файлу:
-   1. Змінні та базові стилі
-   2. Фон (зоряне небо)
-   3. Layout hero-секції
-   4. Ліва колонка: логотип, бейдж, заголовок, кнопки
-   5. Права колонка: прев'ю дерева навичок
-   6. Анімації
-   7. Адаптивність
+   Усі базові правила обмежені класом .landing-page / .hero,
+   щоб не впливати на /catalog, /tree/[id] та картки в KNU-112.
    ========================================================= */
 
 /* ---------- 1. Змінні та базові стилі ---------- */
 :root {
   --bg-deep: #0b0a3b;
   --bg-mid: #2b1366;
-  --violet: 190, 80, 255; /* RGB-трійки — щоб можна було писати rgba(var(--violet), .5) */
+  --violet: 190, 80, 255;
   --blue: 96, 110, 255;
   --lavender: #8f98f2;
   --lavender-soft: #c9ccff;
@@ -30,46 +20,32 @@
   --font-brand: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-html {
-  background: #0d0a3d; /* запасний колір, щоб при overscroll не було білого */
-}
-
-/* "html body" має більшу специфічність, ніж просте "body" у globals.css,
-   тому ці правила виграють незалежно від порядку підключення стилів. */
-html body {
+.landing-page {
+  position: relative;
+  isolation: isolate;
   margin: 0;
   min-height: 100vh;
   color: var(--text);
   font-family: var(--font-display);
   overflow-x: hidden;
-  /* globals.css (Tailwind) задає body власний фон і line-height; для лендінгу вони не потрібні */
-  background: transparent;
+  background-color: #0d0a3d;
   line-height: normal;
 }
 
-/* Градієнтний фон — окремий fixed-шар (надійніше за background-attachment: fixed, який ігнорує iOS Safari) */
-body::before {
+/* Градієнтний фон — окремий fixed-шар */
+.landing-page::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
   background:
     radial-gradient(60% 55% at 72% 45%, rgba(122, 52, 214, 0.55), transparent 70%),
     radial-gradient(50% 40% at 15% 0%, rgba(30, 24, 130, 0.8), transparent 70%),
     linear-gradient(180deg, #120d4d 0%, #25105f 48%, #0d0a3d 100%);
 }
 
-a {
+.hero a {
   color: inherit;
   text-decoration: none;
 }
@@ -80,14 +56,14 @@ a {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
 /* ---------- 3. Layout ---------- */
 .hero {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 96px);
@@ -135,7 +111,7 @@ a {
   white-space: nowrap;
 }
 
-h1 {
+.hero h1 {
   margin: 40px 0 0;
   font-family: var(--font-display);
   font-weight: 700;
@@ -145,7 +121,7 @@ h1 {
 }
 
 .nowrap {
-  white-space: nowrap; /* щоб "AI-Generated" не розривалося по дефісу */
+  white-space: nowrap;
 }
 
 .lead {
@@ -165,7 +141,7 @@ h1 {
   width: 100%;
   max-width: 600px;
   margin-top: 40px;
-  container-type: inline-size; /* щоб @container нижче знав ширину блоку */
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
@@ -274,26 +250,23 @@ a.dl-card:focus-visible {
   transform: translateY(-2px);
 }
 
-/* Дві колонки, але вони ще вузькі: "· Google Drive" не влазить, тож ховаємо його */
 @container (min-width: 534px) and (max-width: 575px) {
   .dl-card__src {
     display: none;
   }
 }
 
-/* Картка для ОС користувача (клас додає js/main.js) */
 .dl-card.is-recommended {
   border-color: rgba(200, 150, 255, 0.75);
   box-shadow: 0 8px 28px rgba(140, 80, 255, 0.4);
 }
 
-/* "Coming soon" — приглушена, без наведення */
 .dl-card--soon {
   opacity: 0.85;
   cursor: default;
 }
 
-:focus-visible {
+.landing-page :focus-visible {
   outline: 2px solid #d9c4ff;
   outline-offset: 3px;
 }
@@ -305,8 +278,6 @@ a.dl-card:focus-visible {
   width: min(100%, 620px);
 }
 
-/* Усі розміри всередині .preview задані в "u": 1u = 1px при ширині прев'ю 620px.
-   Завдяки container-type картки й текст масштабуються разом із прев'ю. */
 .preview {
   --u: calc(100cqw / 620);
   container-type: inline-size;
@@ -314,7 +285,6 @@ a.dl-card:focus-visible {
   aspect-ratio: 620 / 400;
 }
 
-/* Фон: туманність. Поверх зображення напівпрозорий фіолетовий шар приглушує його */
 .preview__bg {
   position: absolute;
   inset: 0;
@@ -334,7 +304,6 @@ a.dl-card:focus-visible {
   height: 100%;
 }
 
-/* Сузір'я: трохи ширше за фон і зміщене вниз, як у макеті */
 .preview__constellation {
   position: absolute;
   left: -1%;
@@ -344,7 +313,7 @@ a.dl-card:focus-visible {
   pointer-events: none;
 }
 
-/* --- Картка "Active Tree" (виступає за верхній лівий кут фону) --- */
+/* --- Картка "Active Tree" --- */
 .active-tree {
   position: absolute;
   left: -9.5%;
@@ -437,7 +406,7 @@ a.dl-card:focus-visible {
   color: #cfc8f5;
 }
 
-/* --- Плашка "Step-by-step checklists" (виступає за нижній правий кут) --- */
+/* --- Плашка "Step-by-step checklists" --- */
 .preview__chip {
   position: absolute;
   left: 72.5%;
@@ -482,9 +451,9 @@ a.dl-card:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  .landing-page *,
+  .landing-page *::before,
+  .landing-page *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -506,13 +475,7 @@ a.dl-card:focus-visible {
   }
   .hero__visual {
     width: min(100%, 560px);
-    margin-top: 24px;
-  }
-}
-
-@media (max-width: 960px) {
-  .hero__visual {
-    margin-top: 80px; /* місце для картки Active Tree, що виступає зверху */
+    margin-top: 80px;
   }
   .active-tree {
     left: -2%;

@@ -1,18 +1,34 @@
 'use client';
-
+import { useTheme } from '@/lib/useTheme';
 import React, { useState, useMemo, useEffect } from 'react';
-import { ReactFlow, Controls, MarkerType } from '@xyflow/react';
+import Link from 'next/link';
+import { ReactFlow, Controls } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import CustomStarNode from './CustomStarNode';
+import StarfieldCanvas from './StarfieldCanvas';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5033';
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5033'
+).replace(/\/+$/, '');
 
 const nodeTypes = {
   customStar: CustomStarNode,
 };
 
-// Автоматична розкладка дерева по рівнях, якщо бекенд повернув координати (0, 0)
+const proOptions = { hideAttribution: true };
+const fitViewOptions = { padding: 0.25 };
+
+function isSafeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+// Горизонтальна авто-розкладка дерева, якщо бекенд повернув усі координати (0, 0)
 function calculateTreeLayout(apiNodes) {
   const nodeMap = new Map(apiNodes.map((n) => [n.id, n]));
   const childrenMap = new Map();
@@ -57,16 +73,16 @@ function calculateTreeLayout(apiNodes) {
 
   const positions = new Map();
   const horizontalGap = 240;
-  const verticalGap = 180;
+  const verticalGap = 170;
 
   levels.forEach((levelNodes, depth) => {
-    const totalWidth = (levelNodes.length - 1) * horizontalGap;
-    const startX = -totalWidth / 2;
+    const totalHeight = (levelNodes.length - 1) * verticalGap;
+    const startY = -totalHeight / 2;
 
     levelNodes.forEach((node, index) => {
       positions.set(node.id, {
-        x: startX + index * horizontalGap,
-        y: depth * verticalGap,
+        x: depth * horizontalGap,
+        y: startY + index * verticalGap,
       });
     });
   });
@@ -81,7 +97,7 @@ export default function TreeViewer({ roadmapId }) {
   const [loadedId, setLoadedId] = useState(null);
   const [fetchError, setFetchError] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, toggleTheme] = useTheme();
 
   const loading = Boolean(roadmapId) && loadedId !== roadmapId;
   const error = !roadmapId
@@ -138,6 +154,10 @@ export default function TreeViewer({ roadmapId }) {
               )
             : [];
 
+          const resources = Array.isArray(node.resources)
+            ? node.resources.filter((res) => res && isSafeHttpUrl(res.url))
+            : [];
+
           return {
             id: node.id,
             position,
@@ -148,8 +168,8 @@ export default function TreeViewer({ roadmapId }) {
               description: node.description || '',
               category: node.category || 'Theory',
               estimatedMinutes: node.estimatedMinutes ?? 0,
-              status: node.status || 'Locked',
               checklist: sortedChecklist,
+              resources,
             },
           };
         });
@@ -157,18 +177,12 @@ export default function TreeViewer({ roadmapId }) {
         const nodeIds = new Set(apiNodes.map((n) => n.id));
         const mappedEdges = apiNodes
           .filter((node) => node.parentNodeId && nodeIds.has(node.parentNodeId))
-          .map((node) => {
-            const isAnimated = node.status === 'Available';
-            return {
-              id: `e-${node.parentNodeId}-${node.id}`,
-              source: node.parentNodeId,
-              target: node.id,
-              animated: isAnimated,
-              style: isAnimated
-                ? { strokeWidth: 1.5, strokeDasharray: '5 5' }
-                : { strokeWidth: 1.5, opacity: 0.6 },
-            };
-          });
+          .map((node) => ({
+            id: `e-${node.parentNodeId}-${node.id}`,
+            source: node.parentNodeId,
+            target: node.id,
+            type: 'straight',
+          }));
 
         setRawNodes(mappedNodes);
         setRawEdges(mappedEdges);
@@ -190,24 +204,32 @@ export default function TreeViewer({ roadmapId }) {
     return () => controller.abort();
   }, [roadmapId]);
 
+  const selectedNodeId = selectedNode?.id ?? null;
+
   const nodesWithTheme = useMemo(
     () =>
       rawNodes.map((node) => ({
         ...node,
         type: 'customStar',
-        data: { ...node.data, isDark },
+        data: {
+          ...node.data,
+          isDark,
+          isSelected: node.id === selectedNodeId,
+        },
       })),
-    [rawNodes, isDark]
+    [rawNodes, isDark, selectedNodeId]
   );
 
   const edgesWithTheme = useMemo(
     () =>
       rawEdges.map((edge) => ({
         ...edge,
-        style: { ...edge.style, stroke: isDark ? '#a855f7' : '#ffffff' },
-        markerEnd: edge.animated
-          ? { type: MarkerType.ArrowClosed, color: isDark ? '#a855f7' : '#ffffff' }
-          : undefined,
+        type: 'straight',
+        style: {
+          stroke: isDark ? '#c084fc' : '#ffffff',
+          strokeWidth: 2,
+          opacity: isDark ? 0.65 : 0.8,
+        },
       })),
     [rawEdges, isDark]
   );
@@ -216,68 +238,88 @@ export default function TreeViewer({ roadmapId }) {
 
   return (
     <div
-      className={`h-screen w-screen relative overflow-hidden font-sans ${
+      className={`relative h-screen w-screen overflow-hidden font-sans ${
         isDark ? 'dark' : ''
       }`}
     >
-      {/* 1. Глибокий градієнтний фон */}
+      {/* 1. Мінімалістичний градієнтний фон як на лендінгу */}
       <div
-        className={`absolute inset-0 transition-colors duration-700 ${
-          isDark
-            ? 'bg-[#0b0a3b] bg-[radial-gradient(circle_at_30%_38%,_#2b1366_0%,_#0b0a3b_100%)]'
-            : 'bg-[#f08cf0] bg-[radial-gradient(circle_at_50%_50%,_#f08cf0_0%,_#d278ff_100%)]'
-        }`}
+        className="absolute inset-0 transition-all duration-700"
+        style={{
+          background: isDark
+            ? 'radial-gradient(60% 55% at 72% 45%, rgba(122, 52, 214, 0.55), transparent 70%), radial-gradient(50% 40% at 15% 0%, rgba(30, 24, 130, 0.8), transparent 70%), linear-gradient(180deg, #120d4d 0%, #25105f 48%, #0d0a3d 100%)'
+            : 'radial-gradient(circle at 50% 50%, #f08cf0 0%, #d278ff 100%)',
+        }}
       />
 
-      {/* 2. Текстура космосу */}
-      <div
-        className={`absolute inset-0 bg-[url('/space.jpg')] bg-cover bg-center transition-all duration-700 pointer-events-none ${
-          isDark
-            ? 'opacity-30 mix-blend-screen'
-            : 'opacity-10 mix-blend-overlay filter brightness-110 contrast-125'
-        }`}
-      />
+      {/* 2. Легке зоряне небо як на лендінгу */}
+      <StarfieldCanvas isDark={isDark} density={0.00012} maxRadius={1.4} />
 
-      {/* Шапка дерева (з реальних даних API) */}
-      {roadmap && (
-        <div
-          className={`absolute top-6 left-6 z-20 max-w-md px-5 py-3.5 rounded-2xl border backdrop-blur-xl transition-colors ${
+      {/* Верхній лівий блок: окрема кнопка назад + компактна картка дерева */}
+      <div className="pointer-events-none absolute top-5 left-5 z-20 flex flex-col items-start gap-3">
+        <Link
+          href="/catalog"
+          className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-wider uppercase backdrop-blur-xl transition-all ${
             isDark
-              ? 'bg-[#120d4d]/75 border-[#a855f7]/30 text-white'
-              : 'bg-white/40 border-white/60 text-purple-950'
+              ? 'border-purple-300/45 bg-[#1a1263]/85 text-white shadow-[0_4px_20px_rgba(168,85,247,0.28)] hover:border-purple-200/80 hover:bg-[#271b85]/95'
+              : 'border-white/80 bg-white/65 text-purple-950 shadow-md hover:bg-white/90'
           }`}
         >
-          <div className="flex items-center gap-2 mb-1">
-            {roadmap.knowledgeLevel && (
-              <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400/30">
-                {roadmap.knowledgeLevel}
-              </span>
-            )}
-            {roadmap.authorNickname && (
-              <span className="text-xs opacity-70">by {roadmap.authorNickname}</span>
+          <span aria-hidden="true">←</span>
+          Back to Catalog
+        </Link>
+
+        {roadmap && (
+          <div
+            className={`pointer-events-auto max-w-xs rounded-xl border px-4 py-3 backdrop-blur-xl transition-colors ${
+              isDark
+                ? 'border-[#a855f7]/30 bg-[#120d4d]/75 text-white shadow-[0_8px_28px_rgba(8,5,40,0.45)]'
+                : 'border-white/65 bg-white/45 text-purple-950 shadow-lg'
+            }`}
+          >
+            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              {roadmap.knowledgeLevel && (
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
+                    isDark
+                      ? 'border-purple-400/30 bg-purple-500/25 text-purple-100'
+                      : 'border-white/70 bg-white/55 text-purple-950'
+                  }`}
+                >
+                  {roadmap.knowledgeLevel}
+                </span>
+              )}
+              {roadmap.authorNickname && (
+                <span className="truncate text-[11px] opacity-75">
+                  by {roadmap.authorNickname}
+                </span>
+              )}
+            </div>
+            <h1 className="text-base font-bold leading-snug">{roadmap.title}</h1>
+            {roadmap.publicDescription && (
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-75">
+                {roadmap.publicDescription}
+              </p>
             )}
           </div>
-          <h1 className="text-lg font-bold leading-tight">{roadmap.title}</h1>
-          {roadmap.publicDescription && (
-            <p className="text-xs opacity-75 mt-1 line-clamp-2">
-              {roadmap.publicDescription}
-            </p>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Кнопка теми */}
+      {/* Кнопка теми (зліва знизу, трохи більша) */}
       <button
-        onClick={() => setIsDark(!isDark)}
-        className={`absolute bottom-6 left-20 z-20 flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase transition-opacity duration-300 hover:opacity-100 ${
-          isDark ? 'text-gray-300 opacity-60' : 'text-purple-900 opacity-60'
+        type="button"
+        onClick={toggleTheme}
+        className={`absolute bottom-6 left-6 z-20 flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-wider uppercase backdrop-blur-md transition-all ${
+          isDark
+            ? 'border-purple-400/35 bg-[#120d4d]/75 text-purple-100 hover:border-purple-300/60 hover:bg-[#1e156e]/85'
+            : 'border-white/75 bg-white/55 text-purple-950 hover:bg-white/80'
         }`}
       >
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          className="w-5 h-5"
+          className="h-4 w-4"
           strokeWidth="2"
         >
           {isDark ? (
@@ -299,8 +341,8 @@ export default function TreeViewer({ roadmapId }) {
 
       {/* Стан завантаження */}
       {loading && (
-        <div className="relative z-10 h-full w-full flex items-center justify-center">
-          <div className="px-6 py-4 rounded-2xl bg-[#120d4d]/80 border border-[#a855f7]/30 backdrop-blur-xl text-white text-sm font-medium">
+        <div className="relative z-10 flex h-full w-full items-center justify-center">
+          <div className="rounded-2xl border border-[#a855f7]/30 bg-[#120d4d]/80 px-6 py-4 text-sm font-medium text-white backdrop-blur-xl">
             Завантаження сузір&apos;я...
           </div>
         </div>
@@ -308,10 +350,16 @@ export default function TreeViewer({ roadmapId }) {
 
       {/* Стан помилки */}
       {!loading && error && (
-        <div className="relative z-10 h-full w-full flex items-center justify-center p-6">
-          <div className="max-w-md w-full p-6 rounded-2xl bg-[#120d4d]/85 border border-red-400/40 backdrop-blur-xl text-white text-center">
-            <h2 className="text-lg font-bold mb-2">Не вдалося відкрити дерево</h2>
+        <div className="relative z-10 flex h-full w-full items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-2xl border border-red-400/40 bg-[#120d4d]/85 p-6 text-center text-white backdrop-blur-xl">
+            <h2 className="mb-2 text-lg font-bold">Не вдалося відкрити дерево</h2>
             <p className="text-sm opacity-80">{error}</p>
+            <Link
+              href="/catalog"
+              className="mt-5 inline-block rounded-full border border-purple-300/40 bg-purple-500/25 px-5 py-2 text-xs font-semibold tracking-wider uppercase text-white transition-colors hover:bg-purple-500/40"
+            >
+              ← Back to Catalog
+            </Link>
           </div>
         </div>
       )}
@@ -324,19 +372,47 @@ export default function TreeViewer({ roadmapId }) {
           nodes={nodesWithTheme}
           edges={edgesWithTheme}
           nodeTypes={memoizedNodeTypes}
-          onNodeClick={(e, node) => setSelectedNode(node.data)}
+          onNodeClick={(_e, node) =>
+          setSelectedNode((prev) => (prev?.id === node.id ? null : node.data))
+          }
+          onPaneClick={() => setSelectedNode(null)}
           nodesDraggable={false}
+          nodesConnectable={false}
+          zoomOnDoubleClick={false}
           fitView
+          fitViewOptions={fitViewOptions}
+          proOptions={proOptions}
           colorMode={isDark ? 'dark' : 'light'}
           className="focus:outline-none"
         >
           <Controls
             position="bottom-right"
-            className={
+            showInteractive={false}
+            style={
               isDark
-                ? '!bg-[#151042] !border-[#a855f7]/30 !fill-white shadow-lg'
-                : '!bg-white/40 !border-white/50 !fill-purple-900 shadow-lg backdrop-blur-md'
+                ? {
+                    '--xy-controls-button-background-color': '#151042',
+                    '--xy-controls-button-background-color-hover': '#251b73',
+                    '--xy-controls-button-color': '#f3e8ff',
+                    '--xy-controls-button-color-hover': '#ffffff',
+                    '--xy-controls-button-border-color':
+                      'rgba(168, 85, 247, 0.3)',
+                  }
+                : {
+                    '--xy-controls-button-background-color':
+                      'rgba(255, 255, 255, 0.85)',
+                    '--xy-controls-button-background-color-hover': '#ffffff',
+                    '--xy-controls-button-color': '#3b0764',
+                    '--xy-controls-button-color-hover': '#1e0538',
+                    '--xy-controls-button-border-color':
+                      'rgba(88, 28, 135, 0.18)',
+                  }
             }
+            className={`overflow-hidden rounded-xl border shadow-lg ${
+              isDark
+                ? 'border-[#a855f7]/35'
+                : 'border-purple-900/20 backdrop-blur-md'
+            }`}
           />
         </ReactFlow>
       )}
@@ -344,100 +420,158 @@ export default function TreeViewer({ roadmapId }) {
       {/* Бокова шторка */}
       {selectedNode && (
         <div
-          className={`absolute top-6 right-6 bottom-6 w-[400px] z-20 flex flex-col p-8 rounded-2xl transition-all duration-300 border shadow-2xl backdrop-blur-xl ${
+          className={`absolute top-5 right-5 bottom-5 z-20 flex w-[400px] max-w-[calc(100vw-2.5rem)] flex-col rounded-2xl border p-7 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
             isDark
-              ? 'bg-[#120d4d]/85 border-[#a855f7]/30 shadow-[0_0_50px_rgba(168,85,247,0.15)] text-white'
-              : 'bg-white/30 border-white/60 shadow-[0_0_50px_rgba(255,255,255,0.4)] text-purple-950'
+              ? 'border-[#a855f7]/30 bg-[#120d4d]/88 text-white shadow-[0_0_50px_rgba(168,85,247,0.18)]'
+              : 'border-white/65 bg-white/45 text-purple-950 shadow-[0_0_50px_rgba(255,255,255,0.4)]'
           }`}
         >
-          <div className="flex justify-between items-start mb-8">
+          <div className="mb-6 flex items-start justify-between">
             <div className="flex items-center gap-2">
               <span
-                className={`inline-block text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest shadow-md text-white ${
+                className={`inline-block rounded-full px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-white shadow-md ${
                   isDark
                     ? 'bg-gradient-to-r from-[#6a35c4] to-[#a25be0] shadow-[0_0_15px_rgba(140,80,255,0.4)]'
-                    : 'bg-gradient-to-r from-purple-400 to-pink-400'
+                    : 'bg-gradient-to-r from-purple-500 to-pink-500'
                 }`}
               >
                 {selectedNode.category}
               </span>
               {selectedNode.estimatedMinutes > 0 && (
-                <span className="text-xs font-medium opacity-70">
+                <span className="text-xs font-medium opacity-75">
                   ~{selectedNode.estimatedMinutes} хв
                 </span>
               )}
             </div>
             <button
+              type="button"
               onClick={() => setSelectedNode(null)}
-              className={`w-8 h-8 flex items-center justify-center rounded-full transition-colors ${
+              aria-label="Close panel"
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors ${
                 isDark
-                  ? 'bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white'
-                  : 'bg-white/40 hover:bg-white/60 text-purple-900'
+                  ? 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
+                  : 'bg-white/55 text-purple-900 hover:bg-white/80'
               }`}
             >
               ✕
             </button>
           </div>
 
-          <h2 className="text-2xl font-extrabold mb-3 tracking-tight leading-tight">
+          <h2 className="mb-2.5 text-xl font-extrabold leading-tight tracking-tight">
             {selectedNode.title}
           </h2>
           <p
-            className={`mb-8 leading-relaxed text-sm ${
-              isDark ? 'opacity-80' : 'opacity-90 font-medium'
+            className={`mb-6 text-sm leading-relaxed ${
+              isDark ? 'opacity-80' : 'font-medium opacity-90'
             }`}
           >
             {selectedNode.description}
           </p>
 
-          <div className="flex-1 overflow-y-auto pr-2">
-            <h3
-              className={`text-xs font-bold mb-4 tracking-widest uppercase ${
-                isDark ? 'opacity-50' : 'text-purple-900/60'
-              }`}
-            >
-              Node Checklist
-            </h3>
-            {selectedNode.checklist?.length > 0 ? (
-              <ul className="space-y-3">
-                {selectedNode.checklist.map((item, index) => {
-                  const title = typeof item === 'string' ? item : item.title;
-                  const completed =
-                    typeof item === 'string' ? false : Boolean(item.isCompleted);
+          <div className="flex-1 space-y-6 overflow-y-auto pr-1">
+            {/* Чек-ліст (read-only, без відображення прогресу автора) */}
+            <div>
+              <h3
+                className={`mb-3 text-xs font-bold tracking-widest uppercase ${
+                  isDark ? 'opacity-55' : 'text-purple-900/65'
+                }`}
+              >
+                Node Checklist
+              </h3>
+              {selectedNode.checklist?.length > 0 ? (
+                <ul className="space-y-2.5">
+                  {selectedNode.checklist.map((item, index) => {
+                    const title = typeof item === 'string' ? item : item.title;
+                    return (
+                      <li
+                        key={item.id ?? index}
+                        className={`flex items-start rounded-xl border p-3 transition-colors ${
+                          isDark
+                            ? 'border-white/10 bg-white/5 hover:bg-white/10'
+                            : 'border-white/65 bg-white/55 hover:bg-white/75'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 mr-3 text-xs ${
+                            isDark ? 'text-purple-300' : 'text-purple-700'
+                          }`}
+                        >
+                          ✦
+                        </span>
+                        <span className="text-sm font-medium leading-snug">
+                          {title}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-sm opacity-60">Чек-ліст порожній.</p>
+              )}
+            </div>
 
-                  return (
-                    <li
-                      key={item.id ?? index}
-                      className={`flex items-start p-3.5 rounded-xl border transition-colors ${
-                        isDark
-                          ? 'bg-white/5 border-white/10 hover:bg-white/10'
-                          : 'bg-white/50 border-white/60 hover:bg-white/70'
-                      }`}
-                    >
-                      <span
-                        className={`mr-4 mt-0.5 text-base ${
-                          completed
-                            ? isDark
-                              ? 'text-[#00f076] drop-shadow-[0_0_8px_rgba(0,240,118,0.4)]'
-                              : 'text-green-600'
-                            : 'opacity-40'
+            {/* Навчальні ресурси */}
+            {selectedNode.resources?.length > 0 && (
+              <div>
+                <h3
+                  className={`mb-3 text-xs font-bold tracking-widest uppercase ${
+                    isDark ? 'opacity-55' : 'text-purple-900/65'
+                  }`}
+                >
+                  Resources
+                </h3>
+                <ul className="space-y-2.5">
+                  {selectedNode.resources.map((res, index) => (
+                    <li key={res.url ?? index}>
+                      <a
+                        href={res.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group flex flex-col gap-1.5 rounded-xl border p-3 transition-all ${
+                          isDark
+                            ? 'border-purple-400/20 bg-white/5 hover:border-purple-300/50 hover:bg-purple-500/15'
+                            : 'border-white/65 bg-white/55 hover:border-purple-500/45 hover:bg-white/80'
                         }`}
                       >
-                        {completed ? '✔' : '○'}
-                      </span>
-                      <span
-                        className={`text-sm font-medium leading-snug ${
-                          completed ? 'line-through opacity-60' : ''
-                        }`}
-                      >
-                        {title}
-                      </span>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-semibold leading-snug group-hover:underline">
+                            {res.title || res.url}
+                          </span>
+                          <span className="shrink-0 text-xs opacity-65 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                            ↗
+                          </span>
+                        </div>
+                        {(res.type || res.isFree) && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {res.type && (
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                                  isDark
+                                    ? 'bg-purple-500/25 text-purple-200'
+                                    : 'bg-purple-600/15 text-purple-900'
+                                }`}
+                              >
+                                {res.type}
+                              </span>
+                            )}
+                            {res.isFree && (
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                                  isDark
+                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                    : 'bg-emerald-600/15 text-emerald-800'
+                                }`}
+                              >
+                                Free
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </a>
                     </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="text-sm opacity-60">Чек-ліст порожній.</p>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         </div>

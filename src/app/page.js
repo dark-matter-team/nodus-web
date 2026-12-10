@@ -1,20 +1,16 @@
-
 import Image from "next/image";
-import Script from "next/script";
+import LandingEffects from "@/components/LandingEffects";
 import "./landing.css";
 
 /* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
 function AndroidIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      {/* голова: півколо з двома "очима" (evenodd робить з кіл отвори) */}
       <path
         fillRule="evenodd"
         d="M6.5 9.2a5.5 5.5 0 0 1 11 0H6.5zM9.6 6.3a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm4.8 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5z"
       />
-      {/* антенки */}
       <path d="M8.3 4.3 7.2 2.6M15.7 4.3l1.1-1.7" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      {/* тулуб, руки, ноги */}
       <rect x="6.5" y="10.2" width="11" height="7.6" rx="1.4" />
       <rect x="3.6" y="10.2" width="2" height="5.8" rx="1" />
       <rect x="18.4" y="10.2" width="2" height="5.8" rx="1" />
@@ -92,7 +88,7 @@ function AstronautAvatar() {
 
 export default function Home() {
   return (
-    <>
+    <div className="landing-page">
       {/* Фонове зоряне небо (малюється в public/js/main.js) */}
       <canvas id="starfield" aria-hidden="true" />
 
@@ -125,8 +121,6 @@ export default function Home() {
             complex goals, track your progress, and master any skill step-by-step.
           </p>
 
-          {/* До демо працюють лише Android (.apk) і Windows (.msi); iOS і macOS — "Soon".
-              href="#" це заглушки до справжніх посилань. data-platform потрібен для js/main.js */}
           <div className="downloads reveal" style={{ "--i": 5 }}>
             <a className="dl-card dl-card--android" href="#" data-platform="android">
               <span className="dl-card__icon">
@@ -195,12 +189,10 @@ export default function Home() {
         {/* ПРАВА КОЛОНКА: туманність із сузір'ям + дві плаваючі картки */}
         <section className="hero__visual reveal" style={{ "--i": 3 }} aria-label="Skill tree preview">
           <div className="preview">
-            {/* Фон: туманність + дрібні зірки (canvas малює public/js/main.js) */}
             <div className="preview__bg">
               <canvas className="preview__stars" aria-hidden="true" />
             </div>
 
-            {/* Сузір'я (картинка з Figma): розблоковані зірки складають літеру N */}
             <Image
               className="preview__constellation"
               src="/constellation.png"
@@ -209,7 +201,6 @@ export default function Home() {
               height={580}
             />
 
-            {/* Картка "Active Tree" */}
             <div className="active-tree">
               <div className="active-tree__top">
                 <span className="active-tree__label">
@@ -236,7 +227,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Плашка внизу праворуч */}
             <div className="preview__chip">
               <span aria-hidden="true">✅</span> Step-by-step
               <br />
@@ -246,8 +236,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* Скрипт лежить у public/js. afterInteractive = запуск після того, як Next.js підключив сторінку */}
-      <Script src="/js/main.js" strategy="afterInteractive" />
-    </>
+      <LandingEffects />
+    </div>
   );
 }
