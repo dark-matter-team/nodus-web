@@ -101,7 +101,7 @@ export default function TreeViewer({ roadmapId }) {
 
   const loading = Boolean(roadmapId) && loadedId !== roadmapId;
   const error = !roadmapId
-    ? 'Не передано ID дерева в адресі сторінки.'
+    ? 'No roadmap ID provided in the URL.'
     : loadedId === roadmapId
       ? fetchError
       : null;
@@ -119,7 +119,7 @@ export default function TreeViewer({ roadmapId }) {
         );
 
         if (!response.ok) {
-          let message = `Помилка завантаження (${response.status})`;
+          let message = `Failed to load roadmap (${response.status})`;
           try {
             const errBody = await response.json();
             if (errBody?.error) message = errBody.error;
@@ -190,7 +190,7 @@ export default function TreeViewer({ roadmapId }) {
         setSelectedNode(null);
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setFetchError(err.message || 'Не вдалося з’єднатися з сервером.');
+          setFetchError(err.message || 'Could not connect to the server.');
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -343,7 +343,7 @@ export default function TreeViewer({ roadmapId }) {
       {loading && (
         <div className="relative z-10 flex h-full w-full items-center justify-center">
           <div className="rounded-2xl border border-[#a855f7]/30 bg-[#120d4d]/80 px-6 py-4 text-sm font-medium text-white backdrop-blur-xl">
-            Завантаження сузір&apos;я...
+            Loading constellation...
           </div>
         </div>
       )}
@@ -352,7 +352,7 @@ export default function TreeViewer({ roadmapId }) {
       {!loading && error && (
         <div className="relative z-10 flex h-full w-full items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-red-400/40 bg-[#120d4d]/85 p-6 text-center text-white backdrop-blur-xl">
-            <h2 className="mb-2 text-lg font-bold">Не вдалося відкрити дерево</h2>
+            <h2 className="mb-2 text-lg font-bold">Could not open roadmap</h2>
             <p className="text-sm opacity-80">{error}</p>
             <Link
               href="/catalog"
@@ -439,7 +439,7 @@ export default function TreeViewer({ roadmapId }) {
               </span>
               {selectedNode.estimatedMinutes > 0 && (
                 <span className="text-xs font-medium opacity-75">
-                  ~{selectedNode.estimatedMinutes} хв
+                  ~{selectedNode.estimatedMinutes} min
                 </span>
               )}
             </div>
@@ -506,7 +506,7 @@ export default function TreeViewer({ roadmapId }) {
                   })}
                 </ul>
               ) : (
-                <p className="text-sm opacity-60">Чек-ліст порожній.</p>
+                <p className="text-sm opacity-60">No checklist items.</p>
               )}
             </div>
 

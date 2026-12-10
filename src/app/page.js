@@ -1,6 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import LandingEffects from "@/components/LandingEffects";
+import PopularRoadmaps from "@/components/PopularRoadmaps";
 import "./landing.css";
+
 
 /* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
 function AndroidIcon() {
@@ -184,6 +187,14 @@ export default function Home() {
               </span>
             </div>
           </div>
+          <Link
+            href="/catalog"
+            className="catalog-cta reveal"
+            style={{ "--i": 6 }}
+          >
+            Explore Public Catalog
+            <span aria-hidden="true">→</span>
+          </Link>
         </section>
 
         {/* ПРАВА КОЛОНКА: туманність із сузір'ям + дві плаваючі картки */}
@@ -236,7 +247,10 @@ export default function Home() {
         </section>
       </main>
 
+      <PopularRoadmaps />
+
       <LandingEffects />
     </div>
+    
   );
 }

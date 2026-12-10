@@ -458,7 +458,37 @@ a.dl-card:focus-visible {
     transition: none !important;
   }
 }
+/* Кнопка переходу в публічний каталог під картками завантаження */
+.hero .catalog-cta {
+  align-self: stretch;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.22);
+  color: #f3e8ff;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
 
+.hero .catalog-cta:hover,
+.hero .catalog-cta:focus-visible {
+  border-color: rgba(216, 180, 254, 0.8);
+  background: rgba(139, 92, 246, 0.35);
+  box-shadow: 0 0 24px rgba(150, 100, 255, 0.4);
+  transform: translateY(-2px);
+}
 /* ---------- 7. Адаптивність ---------- */
 @media (max-width: 960px) {
   .hero {
