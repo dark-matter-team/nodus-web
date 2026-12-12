@@ -1,9 +1,10 @@
-import Image from "next/image";
+  import Image from "next/image";
 import Link from "next/link";
 import LandingEffects from "@/components/LandingEffects";
 import PopularRoadmaps from "@/components/PopularRoadmaps";
 import "./landing.css";
-
+const ANDROID_DOWNLOAD_URL = "";
+const WINDOWS_DOWNLOAD_URL = "";
 
 /* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
 function AndroidIcon() {
@@ -88,7 +89,60 @@ function AstronautAvatar() {
     </svg>
   );
 }
+function DownloadCard({
+  href,
+  platform,
+  modifier,
+  icon,
+  activeLabel,
+  title,
+  tag,
+}) {
+  const isAvailable = Boolean(href);
+  const className = `dl-card dl-card--${modifier}${isAvailable ? "" : " dl-card--soon"}`;
 
+  const content = (
+    <>
+      <span className="dl-card__icon">{icon}</span>
+      <span className="dl-card__text">
+        <span className="dl-card__label">
+          {isAvailable ? activeLabel : "Coming soon"}
+        </span>
+        <span className="dl-card__title">
+          {title}{" "}
+          <span
+            className={`dl-card__tag${isAvailable ? "" : " dl-card__tag--soon"}`}
+          >
+            · {tag}
+          </span>
+        </span>
+      </span>
+      <span className="dl-card__action">
+        {isAvailable ? <DownloadIcon /> : <ClockIcon />}
+      </span>
+    </>
+  );
+
+  if (isAvailable) {
+    return (
+      <a
+        className={className}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-platform={platform}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <div className={className} aria-disabled="true">
+      {content}
+    </div>
+  );
+}
 export default function Home() {
   return (
     <div className="landing-page">
@@ -125,67 +179,43 @@ export default function Home() {
           </p>
 
           <div className="downloads reveal" style={{ "--i": 5 }}>
-            <a className="dl-card dl-card--android" href="#" data-platform="android">
-              <span className="dl-card__icon">
-                <AndroidIcon />
-              </span>
-              <span className="dl-card__text">
-                <span className="dl-card__label">
+            <DownloadCard
+              href={ANDROID_DOWNLOAD_URL}
+              platform="android"
+              modifier="android"
+              icon={<AndroidIcon />}
+              activeLabel={
+                <>
                   Download<span className="dl-card__src"> · Google Drive</span>
-                </span>
-                <span className="dl-card__title">
-                  Android <span className="dl-card__tag">· .apk</span>
-                </span>
-              </span>
-              <span className="dl-card__action">
-                <DownloadIcon />
-              </span>
-            </a>
+                </>
+              }
+              title="Android"
+              tag=".apk"
+            />
 
-            <a className="dl-card dl-card--windows" href="#" data-platform="windows">
-              <span className="dl-card__icon">
-                <WindowsIcon />
-              </span>
-              <span className="dl-card__text">
-                <span className="dl-card__label">Download for</span>
-                <span className="dl-card__title">
-                  Windows <span className="dl-card__tag">· .msi</span>
-                </span>
-              </span>
-              <span className="dl-card__action">
-                <DownloadIcon />
-              </span>
-            </a>
+            <DownloadCard
+              href={WINDOWS_DOWNLOAD_URL}
+              platform="windows"
+              modifier="windows"
+              icon={<WindowsIcon />}
+              activeLabel="Download for"
+              title="Windows"
+              tag=".exe"
+            />
 
-            <div className="dl-card dl-card--ios dl-card--soon" aria-disabled="true">
-              <span className="dl-card__icon">
-                <PhoneIcon />
-              </span>
-              <span className="dl-card__text">
-                <span className="dl-card__label">Coming soon</span>
-                <span className="dl-card__title">
-                  iOS <span className="dl-card__tag dl-card__tag--soon">· Soon</span>
-                </span>
-              </span>
-              <span className="dl-card__action">
-                <ClockIcon />
-              </span>
-            </div>
+            <DownloadCard
+              modifier="ios"
+              icon={<PhoneIcon />}
+              title="iOS"
+              tag="Soon"
+            />
 
-            <div className="dl-card dl-card--macos dl-card--soon" aria-disabled="true">
-              <span className="dl-card__icon">
-                <AppleIcon />
-              </span>
-              <span className="dl-card__text">
-                <span className="dl-card__label">Coming soon</span>
-                <span className="dl-card__title">
-                  macOS <span className="dl-card__tag dl-card__tag--soon">· Soon</span>
-                </span>
-              </span>
-              <span className="dl-card__action">
-                <ClockIcon />
-              </span>
-            </div>
+            <DownloadCard
+              modifier="macos"
+              icon={<AppleIcon />}
+              title="macOS"
+              tag="Soon"
+            />
           </div>
           <Link
             href="/catalog"
