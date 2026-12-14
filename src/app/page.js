@@ -3,9 +3,9 @@ import Link from "next/link";
 import LandingEffects from "@/components/LandingEffects";
 import PopularRoadmaps from "@/components/PopularRoadmaps";
 import "./landing.css";
-const ANDROID_DOWNLOAD_URL = "https://drive.google.com/file/d/1swvK8P4MKn1fgKb6LUhthR0j1OPxHA3A/view?usp=sharing";
-const WINDOWS_DOWNLOAD_URL = "https://drive.google.com/file/d/1bS7J7S20d9yifEMJenNcIl2-jaGxu3Xy/view?usp=sharing";
-const MACOS_DOWNLOAD_URL = "https://drive.google.com/file/d/1wkG3N_yIddVtSJrPCkpx0ZW_Ks5E_4iP/view?usp=drivesdk";
+const ANDROID_DOWNLOAD_URL = "https://github.com/dark-matter-team/nodus-kmp/releases/download/v1.0.0/NodiSpace-1.0.0.apk";
+const WINDOWS_DOWNLOAD_URL = "https://github.com/dark-matter-team/nodus-kmp/releases/download/v1.0.0/NodiSpace-1.0.0.exe";
+const MACOS_DOWNLOAD_URL = "https://github.com/dark-matter-team/nodus-kmp/releases/download/v1.0.0/NodiSpace-1.0.0.dmg";
 
 /* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
 function AndroidIcon() {
@@ -199,7 +199,7 @@ export default function Home() {
               platform="windows"
               modifier="windows"
               icon={<WindowsIcon />}
-              activeLabel="Download for"
+              activeLabel="Download · Google Drive"
               title="Windows"
               tag=".exe"
             />
