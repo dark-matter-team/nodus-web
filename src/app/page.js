@@ -1,10 +1,10 @@
-  import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import LandingEffects from "@/components/LandingEffects";
 import PopularRoadmaps from "@/components/PopularRoadmaps";
 import "./landing.css";
-const ANDROID_DOWNLOAD_URL = "";
-const WINDOWS_DOWNLOAD_URL = "";
+const ANDROID_DOWNLOAD_URL = "https://drive.google.com/file/d/1swvK8P4MKn1fgKb6LUhthR0j1OPxHA3A/view?usp=sharing";
+const WINDOWS_DOWNLOAD_URL = "https://drive.google.com/file/d/1bS7J7S20d9yifEMJenNcIl2-jaGxu3Xy/view?usp=sharing";
 
 /* ---------- Іконки (inline SVG, колір береться з CSS через currentColor) ---------- */
 function AndroidIcon() {
@@ -281,6 +281,5 @@ export default function Home() {
 
       <LandingEffects />
     </div>
-    
   );
 }
