@@ -129,8 +129,6 @@ function DownloadCard({
       <a
         className={className}
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
         data-platform={platform}
       >
         {content}
@@ -185,11 +183,7 @@ export default function Home() {
               platform="android"
               modifier="android"
               icon={<AndroidIcon />}
-              activeLabel={
-                <>
-                  Download<span className="dl-card__src"> · Google Drive</span>
-                </>
-              }
+              activeLabel="Download for"
               title="Android"
               tag=".apk"
             />
@@ -199,7 +193,7 @@ export default function Home() {
               platform="windows"
               modifier="windows"
               icon={<WindowsIcon />}
-              activeLabel="Download · Google Drive"
+              activeLabel="Download for"
               title="Windows"
               tag=".exe"
             />
